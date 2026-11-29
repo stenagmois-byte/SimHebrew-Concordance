@@ -132,7 +132,7 @@ All prose and poetic music must fit exactly within the printable line budget of 
    - Commit the updated `.mscz` files to GitHub Desktop.
    - Regenerate the Kindle PNG package (Steps 3–6 above).
 
-### 5. Special Volume Procedures: The Book of Job
+### 5. Special Volume Procedures: The Book of Job, and Books with 1 or 2 as their contents
 The Book of Job contains comparative performance demonstrations incorporating music from other volumes (e.g., Genesis 1–2, 2 Samuel 1, Isaiah 61:3).
 * **Sign-Out Protocol:** When updating Job, copy the ePub to `KindleProject\Input\` as a formal checkout. Do not push intermediate stages to iCloud until cross-volume references are completely verified; maintain local thumb-drive backups during staging.
 * **Cross-Volume SVG Renaming:**
@@ -140,6 +140,13 @@ The Book of Job contains comparative performance demonstrations incorporating mu
   - Replace legacy two-line score vestiges with updated single-line (`oneline.mss`) SVGs.
 * **Spurious File Cleanup:** Delete any temporary or duplicate `.mscz` files created in the Job directory after cross-volume assets are reconciled.
 
+For Samuel, Kings, and Chronicles, remove the h1 from the first chapter of each Book
+For all books, change alt and add title for svg opening image -- not an svg but this gets the proper help for the disabled. Title of image is in the copyright page. Add language to the five start pages when missing (check and Calibre will do it).
+
+e.g. replace the items shown between asterisks
+    ```<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="100%" height="100%" viewBox="0 0 1052 1678" preserveAspectRatio="none">
+    <title>**The Call of Samuel**</title>
+      <image width="1052" height="1678" alt=""  xlink:href="**cover10.jpg**"/>```
 ---
 
 ## 🌐 Track 2: Web Site, Concordance & Master Data Architecture
