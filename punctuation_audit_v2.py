@@ -170,6 +170,10 @@ def repeated_gloss_boundary_span(
 
     if kind == "ZAQEF-QATAN":
         comma_matches = [span for span in matches if punctuation_after(text, span[1]) == ","]
+        # When every repeated occurrence carries the same comma, the repeated
+        # gloss is ambiguous but the punctuation result is not.
+        if comma_matches and len(comma_matches) == len(matches):
+            return comma_matches[0]
         if len(comma_matches) == 1:
             return comma_matches[0]
         punctuated = [span for span in matches if punctuation_after(text, span[1])]
@@ -187,6 +191,13 @@ def repeated_gloss_boundary_span(
                 for candidate in gloss_spans(text, next_gloss, span[1])
                 if candidate[0] < window_end
             ]
+            if not next_spans:
+                # The English may insert a small word omitted from the Hebrew
+                # gloss (e.g. "and they themselves" for "and themselves").
+                # Use the ordered phrase matcher to anchor that next record.
+                ordered = ordered_term_positions(text, next_gloss)
+                if ordered and span[1] <= ordered[0][0] < window_end:
+                    next_spans = [(ordered[0][0], ordered[-1][1])]
             if len(next_spans) == 1:
                 following_boundaries.append(span)
         if len(following_boundaries) == 1:
@@ -224,6 +235,33 @@ def repeated_gloss_after_previous_record(
             if gap <= 2:
                 pairs.append((previous_span, target_span))
     return pairs[0][1] if len(pairs) == 1 else None
+
+
+def reordered_prior_gloss_after_marked(
+    text: str,
+    marked_span: tuple[int, int],
+    prefix_rows: list[dict[str, str]],
+) -> tuple[str, str] | None:
+    """Find an earlier Hebrew gloss translated just after a repeated mark.
+
+    Example: Hebrew ``ear / his children's / right`` versus English
+    ``his children's right ear,``. The prior-record anchor identifies the
+    correct repeated ``right``; this finds the earlier ``ear`` gloss after it.
+    """
+    candidates: dict[tuple[int, int], tuple[str, str]] = {}
+    # Exclude the immediately preceding Hebrew row and the marked row: the
+    # former anchors the repeated occurrence, while earlier rows may be
+    # reordered to its right in English.
+    for row in prefix_rows[:-2]:
+        terms = [decode_gloss(row.get("e", "")), decode_gloss(row.get("lemma", ""))]
+        for term in dict.fromkeys(term for term in terms if term and term != "--"):
+            for span in gloss_spans(text, term, marked_span[1]):
+                if len(WORD_RE.findall(text[marked_span[1]:span[0]])) > 3:
+                    continue
+                mark = punctuation_after(text, span[1])
+                if mark:
+                    candidates[span] = (text[span[0]:span[1]], mark)
+    return next(iter(candidates.values())) if len(candidates) == 1 else None
 
 
 def repeated_gloss_reordered_prefix_boundary(
@@ -491,20 +529,35 @@ def misplaced_post_atnah_gloss(
     prefix_gloss_counts = Counter()
     unresolved_prefix_slots = 0
 
-    def add_aliases(term: str, aliases: set[str]) -> None:
+    # English verse starts sometimes supply a conjunction that is encoded by
+    # the first Hebrew word's prefixed waw but omitted from that row's gloss
+    # (e.g. Hebrew ``ויתחתן`` glossed as "made an alliance", with English
+    # "And" at the start). Reserve that word for the prefix so later Hebrew
+    # rows glossed as "and" cannot claim it as misplaced pre-atnah evidence.
+    first_row = rows[0] if rows else {}
+    first_hebrew = html.unescape(first_row.get("h", "")).lstrip()
+    if first_hebrew.startswith("ו") and re.match(r"\s*and\b", first_line, re.I):
+        prefix_gloss_counts["and"] += 1
+
+    def add_aliases(term: str, aliases: Counter[str]) -> None:
         tokens = [token.casefold() for token in WORD_RE.findall(term)]
         if not tokens:
             return
-        aliases.add(" ".join(tokens))
         # A gloss phrase can be a component of a multiword prefix gloss.
+        term_alias_counts = Counter()
         for size in range(1, len(tokens)):
             for start in range(len(tokens) - size + 1):
-                aliases.add(" ".join(tokens[start:start + size]))
+                term_alias_counts[" ".join(tokens[start:start + size])] += 1
+        term_alias_counts[" ".join(tokens)] += 1
+        # Keep the greatest count from any single gloss field. Counting both
+        # e and lemma additively would double-count the same Hebrew record.
+        for alias, count in term_alias_counts.items():
+            aliases[alias] = max(aliases[alias], count)
 
     for row in rows[:atnah_index + 1]:
         terms = list(dict.fromkeys((decode_gloss(row.get("e", "")), decode_gloss(row.get("lemma", "")))))
         located = False
-        row_aliases = set()
+        row_aliases: Counter[str] = Counter()
         prefix_spans = []
         for term in terms:
             if not term or term == "--":
@@ -522,8 +575,8 @@ def misplaced_post_atnah_gloss(
             annotation = re.match(r"\s*[\[(]([^\])]+)[\])]", first_line[end:])
             if annotation:
                 add_aliases(annotation.group(1), row_aliases)
-        for alias in row_aliases:
-            prefix_gloss_counts[alias] += 1
+        for alias, count in row_aliases.items():
+            prefix_gloss_counts[alias] += count
         if not located:
             unresolved_prefix_slots += 1
 
@@ -535,9 +588,20 @@ def misplaced_post_atnah_gloss(
         row = rows[row_index]
         terms = [decode_gloss(row.get("e", "")), decode_gloss(row.get("lemma", ""))]
         for term in dict.fromkeys(term for term in terms if term and term != "--"):
-            normalized = " ".join(term.casefold().split())
+            # Count a prefix component as representing a later multiword
+            # gloss too (e.g. prefix "central" within later "the central").
+            # This uses the same punctuation-insensitive aliases as the
+            # prefix count, including hyphenated glosses such as "cover-price".
+            tokens = [token.casefold() for token in WORD_RE.findall(term)]
+            aliases = [
+                " ".join(tokens[start:start + size])
+                for size in range(1, len(tokens) + 1)
+                for start in range(len(tokens) - size + 1)
+            ]
+            prefix_count = max(
+                (prefix_gloss_counts[alias] for alias in aliases), default=0
+            )
             spans = gloss_spans(first_line, term)
-            prefix_count = prefix_gloss_counts[normalized]
             extra_spans = spans[prefix_count:]
             if extra_spans:
                 later_matches[row_index] = (term, extra_spans[0])
@@ -812,6 +876,16 @@ def analyze_boundary(
                     "PASS: Hebrew noun + demonstrative aligns through English "
                     f"'{demonstrative} {noun}' and punctuation follows ({demonstrative_mark})"
                 )
+            reordered = reordered_prefix_boundary(text, prefix_rows, kind)
+            if reordered and reordered[1]:
+                boundary, _ = reordered
+                aligned_word = gloss_ending_at_boundary(text, boundary, prefix_rows)
+                if not aligned_word:
+                    aligned_word = text[boundary[0]:boundary[1]]
+                return (
+                    "PASS: reordered Hebrew prefix aligns through "
+                    f"'{aligned_word}' and punctuation follows"
+                )
             return (
                 "CHECK punctuation after English noun following Hebrew "
                 f"'{demonstrative}' ({noun})"
@@ -832,6 +906,16 @@ def analyze_boundary(
                     "PASS: punctuation follows the uniquely aligned repeated "
                     f"gloss ({repeated_mark}; {gloss})"
                 )
+        repeated_reorder = repeated_gloss_reordered_prefix_boundary(text, prefix_rows)
+        if repeated_reorder:
+            boundary, represented = repeated_reorder
+            boundary_word = text[boundary[0]:boundary[1]]
+            if represented:
+                return (
+                    "PASS: reordered preceding Hebrew glosses align through "
+                    f"'{boundary_word}' and punctuation follows"
+                )
+
         previous_anchor = repeated_gloss_after_previous_record(
             text, gloss, previous_item
         )
@@ -841,6 +925,15 @@ def analyze_boundary(
                 return (
                     "PASS: punctuation follows the repeated gloss aligned after "
                     f"the preceding Hebrew gloss ({previous_mark}; {gloss})"
+                )
+            reordered_prior = reordered_prior_gloss_after_marked(
+                text, previous_anchor, prefix_rows
+            )
+            if reordered_prior:
+                aligned_word, mark = reordered_prior
+                return (
+                    "PASS: reordered preceding Hebrew gloss aligns through "
+                    f"'{aligned_word}' and punctuation follows ({mark}; {gloss})"
                 )
             reordered_clause = reordered_clause_boundary(text, prefix_rows)
             if reordered_clause:
@@ -853,15 +946,7 @@ def analyze_boundary(
                 "CHECK punctuation after the repeated gloss aligned after "
                 f"the preceding Hebrew gloss ({gloss})"
             )
-        repeated_reorder = repeated_gloss_reordered_prefix_boundary(text, prefix_rows)
         if repeated_reorder:
-            boundary, represented = repeated_reorder
-            boundary_word = text[boundary[0]:boundary[1]]
-            if represented:
-                return (
-                    "PASS: reordered preceding Hebrew glosses align through "
-                    f"'{boundary_word}' and punctuation follows"
-                )
             reordered_clause = reordered_clause_boundary(text, prefix_rows)
             if reordered_clause:
                 aligned_word, mark = reordered_clause
@@ -1054,6 +1139,14 @@ def build_report(items: list[dict[str, str]], checks_only: bool = False) -> str:
         analysis_source_text, delimiter_issue = normalize_delimited_notes(text)
         boundaries = []
         for index, item in enumerate(rows):
+            if (
+                index == len(rows) - 1
+                and item.get("atnah") == "1"
+                and item.get("z_q") == "1"
+            ):
+                # In the Decalogue, a final word carrying both accents is an
+                # accepted coincident boundary and does not need review.
+                continue
             previous_item = rows[index - 1] if index else None
             next_item = rows[index + 1] if index + 1 < len(rows) else None
             if item.get("atnah") == "1":

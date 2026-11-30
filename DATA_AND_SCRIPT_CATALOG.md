@@ -87,6 +87,9 @@ The six `*_DATA_TABLE.json` files are Oracle-named extracts by filename. Their e
 | `ROOTS_DATA_TABLE.json` | Oracle roots table export. |
 
 Other top-level files are translation/punctuation working sets or variants by filename. The owner confirms that translation-review working files are critical and currently in use; retain them while their individual review roles are documented. Do not treat variant names or older timestamps as evidence that a review file is disposable:
+To validate commas run in power shell against latest created json:
+python "C:\Users\Bob\GitHub\SimHebrew-Concordance\punctuation_audit_v2.py" "C:\Users\Bob\Downloads\cand_final_tnc.json" "C:\Users\Bob\Downloads\cand_final_tnc_punctuation_review.txt" --checks-only --sql-output "C:\Users\Bob\Downloads\cand_final_tnc_candidate_updates.sql"
+
 
 `ezekielto_thetwelve2_commas.json`, `ezekieltomalachi_commas.json`, `fivescrolls2.json`, `fivescrolls_commas.json`, `Is_je__commas.json`, `joshua_judges_commas-2.json`, `joshua_judges_commas.json`, `num261.json`, `tnc.json`, `tnc_commas.json`, `tnc_commas1.json`, `torah2_commas.json`, `torah_commas.json`.
 
