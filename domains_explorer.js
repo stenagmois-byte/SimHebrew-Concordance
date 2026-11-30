@@ -65,6 +65,8 @@
     '39': {name:'2 Chronicles', short:'2Ch', code:'2_CHRONICLES', volume:'Chronicles'}
   };
 
+const lemmaToRoots = new Map();
+
   const fold = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().trim();
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -79,6 +81,29 @@
     hebrewCache.set(source, decoded);
     return decoded;
   }
+// Maps folded English lemma -> Map(root -> { domains: Set, books: Set, count: number })
+function buildLemmaRootMap(allRows) {
+  lemmaToRoots.clear();
+  for (const item of allRows) {
+    const rawLemma = (item.l || '').trim();
+    const root = (item.r || '').trim();
+    if (!rawLemma || rawLemma === '--' || !root || root === '--') continue;
+
+    const folded = fold(rawLemma);
+    if (!lemmaToRoots.has(folded)) lemmaToRoots.set(folded, new Map());
+
+    const rootMap = lemmaToRoots.get(folded);
+    if (!rootMap.has(root)) {
+      rootMap.set(root, { domains: new Set(), books: new Set(), isAramaic: false, count: 0 });
+    }
+    const meta = rootMap.get(root);
+    if (item.d) meta.domains.add(item.d);
+    if (item.a === 'A') meta.isAramaic = true;
+    const book = String(item.k || '').split('_')[0];
+    if (book) meta.books.add(bookInfo[book]?.name || book);
+    meta.count += 1;
+  }
+}
 
   let mode = 'domain';
   let selectedKey = '';
@@ -91,10 +116,6 @@
   let rootLimit = ROOT_PAGE_SIZE;
   let occurrenceLimit = OCCURRENCE_PAGE_SIZE;
   let indexes = {domain:new Map(), book:new Map(), subdomain:new Map()};
-  let lemmaSet = new Set();
-  let lemmaDisplay = new Map();
-  let formLemmaOverlaps = new Set();
-  let rootsWithLemmaOverlap = new Set();
   let interlinByKey = new Map();
   const interlinChapterCache = new Map();
   let translationByVerse = new Map();
@@ -111,18 +132,12 @@
 
   function buildIndexes(items) {
     indexes = {domain:new Map(), book:new Map(), subdomain:new Map()};
-    lemmaSet = new Set(items.map(item => fold(item.l)).filter(value => value && value !== '--'));
-    lemmaDisplay = new Map();
-    for (const item of items) {
-      const normalized = fold(item.l);
-      if (normalized && normalized !== '--' && !lemmaDisplay.has(normalized)) lemmaDisplay.set(normalized, item.l);
-    }
-    const rootSet = new Set(items.map(item => fold(item.r)).filter(Boolean));
-    const formSet = new Set(items.map(item => fold(item.f)).filter(Boolean));
-    formLemmaOverlaps = new Set([...formSet].filter(form => lemmaSet.has(form)));
-    rootsWithLemmaOverlap = new Set(
-      items.filter(item => formLemmaOverlaps.has(fold(item.f))).map(item => fold(item.r)).filter(Boolean)
-    );
+    buildLemmaRootMap(items);
+
+    const rootSet = new Set(items.map(item => fold(item.r)).filter(r => r && r !== '--'));
+    const crossRootLemmas = [...lemmaToRoots.values()].filter(roots => roots.size > 1);
+    const rootsWithCrossLemmas = new Set(crossRootLemmas.flatMap(roots => [...roots]));
+
     for (const item of items) {
       const book = String(item.k || '').split('_')[0];
       const bookLabel = bookInfo[book]?.name || `Book ${book}`;
@@ -132,7 +147,8 @@
       addToIndex(indexes.subdomain, `${parent}\u001f${subdomain}`, subdomain, parent, item);
       addToIndex(indexes.book, book, bookLabel, '', item);
     }
-    overlapSummary.textContent = `${formLemmaOverlaps.size.toLocaleString()} SimHebrew forms match English lemmas, across ${rootsWithLemmaOverlap.size.toLocaleString()} of ${rootSet.size.toLocaleString()} roots (${rootSet.size ? (100 * rootsWithLemmaOverlap.size / rootSet.size).toFixed(1) : '0.0'}%). Matching forms are marked in the word badges.`;
+
+    overlapSummary.textContent = `${crossRootLemmas.length.toLocaleString()} English lemmas span multiple Hebrew roots, across ${rootsWithCrossLemmas.size.toLocaleString()} of ${rootSet.size.toLocaleString()} roots (${rootSet.size ? (100 * rootsWithCrossLemmas.size / rootSet.size).toFixed(1) : '0.0'}%).`;
   }
 
   function activeIndex() {
@@ -285,7 +301,7 @@
     }).join('');
   }
 
-  function buildWordGroups() {
+function buildWordGroups() {
     const selectedBook = bookFilter.value;
     const groups = new Map();
     const query = fold(wordSearch.value);
@@ -297,18 +313,41 @@
       let word = groups.get(key);
       if (!word) {
         word = {
-          key, root, form, rows:[], hebrewCounts:new Map(), searchTerms:new Set(),
-          overlap:formLemmaOverlaps.has(fold(form)), lemmaMatch:lemmaDisplay.get(fold(form)) || ''
+          key, root, form, rows: [], hebrewCounts: new Map(), searchTerms: new Set(),
+          sharedLemmas: new Map(), lemmaCollisions: [], overlap: false, lemmaMatch: ''
         };
         groups.set(key, word);
       }
       word.rows.push(item);
+
+      const rawLemma = (item.l || '').trim();
+      if (rawLemma && rawLemma !== '--') {
+        const foldedLemma = fold(rawLemma);
+        const rootMap = lemmaToRoots.get(foldedLemma);
+        if (rootMap && rootMap.size > 1 && !word.sharedLemmas.has(foldedLemma)) {
+          const roots = [...rootMap.entries()].map(([r, meta]) => ({
+            root: r,
+            url: rootConcordanceUrl(r),
+            domains: [...meta.domains].join('/'),
+            isAramaic: meta.isAramaic
+          }));
+          word.sharedLemmas.set(foldedLemma, { lemma: rawLemma, roots });
+        }
+      }
+
       const hebrew = decodeHtml(item.h || '');
       if (hebrew) word.hebrewCounts.set(hebrew, (word.hebrewCounts.get(hebrew) || 0) + 1);
       for (const value of [hebrew, item.e, item.f, item.r, item.d, item.p, item.l, item.k]) {
         if (value) word.searchTerms.add(fold(value));
       }
     }
+
+    for (const word of groups.values()) {
+      word.overlap = word.sharedLemmas.size > 0;
+      word.lemmaCollisions = [...word.sharedLemmas.values()];
+      word.lemmaMatch = word.lemmaCollisions.map(col => col.lemma).join('; ');
+    }
+
     activeWords = groups;
     const filtered = [...groups.values()].filter(word =>
       (!overlapOnly.checked || word.overlap)
@@ -321,11 +360,12 @@
     }
     wordGroupsByRoot = [...byRoot.entries()].map(([root, words]) => ({
       root,
-      words:words.sort((a, b) => b.rows.length - a.rows.length || a.form.localeCompare(b.form)),
-      count:words.reduce((sum, word) => sum + word.rows.length, 0)
+      words: words.sort((a, b) => b.rows.length - a.rows.length || a.form.localeCompare(b.form)),
+      count: words.reduce((sum, word) => sum + word.rows.length, 0)
     })).sort((a, b) => b.count - a.count || a.root.localeCompare(b.root));
-  }
+}
 
+  
   function representativeHebrew(word) {
     return [...word.hebrewCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
   }
@@ -343,16 +383,33 @@
       : activeScope.label;
     wordStatus.textContent = `${totalForms.toLocaleString()} root-form badges across ${wordGroupsByRoot.length.toLocaleString()} roots in ${scopeLabel}. Select a Hebrew badge to see its occurrences.`;
     rootGroupsElement.innerHTML = visibleRoots.map(group => {
-      const wordBadges = group.words.map(word => {
+          const wordBadges = group.words.map(word => {
         const hebrew = representativeHebrew(word);
         const tooltip = `${word.form} · ${word.rows.length.toLocaleString()} occurrences · ${word.rows[0]?.l || 'no lemma'}`;
-        return `<button class="explorer-word-badge" type="button" data-word-key="${escapeHtml(word.key)}" title="${escapeHtml(tooltip)}">
+        const hasAramaic = word.rows.some(r => r.a === 'A');
+
+        const collisionHtml = word.overlap && word.lemmaCollisions?.length
+          ? `<span class="badge-overlap">${(word.lemmaCollisions || []).map(col => {
+              const rootLinks = (col.roots || []).map(r => {
+                const aramTag = r.isAramaic ? ' · Aram' : '';
+                const link = r.url
+                  ? `<a class="concordance-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.root)}</a>`
+                  : escapeHtml(r.root);
+                return `${link} (${escapeHtml(r.domains)}${aramTag})`;
+              }).join(' vs ');
+              return `lemma: ${escapeHtml(col.lemma)}: ${rootLinks}`;
+            }).join('; ')}</span>`
+          : '';
+
+
+        return `<div class="explorer-word-badge" role="button" tabindex="0" data-word-key="${escapeHtml(word.key)}" title="${escapeHtml(tooltip)}">
           <span class="badge-hebrew" lang="he" dir="rtl">${escapeHtml(hebrew || word.form)}</span>
-          <span class="badge-form">${escapeHtml(word.form)}</span>
-          ${word.overlap ? `<span class="badge-overlap">lemma: ${escapeHtml(word.lemmaMatch)}</span>` : ''}
+          <span class="badge-form">${escapeHtml(word.form)}${hasAramaic ? ' <small class="aramaic-tag">[Aram]</small>' : ''}</span>
+          ${collisionHtml}
           <span class="badge-count">${word.rows.length.toLocaleString()}</span>
-        </button>`;
+        </div>`;
       }).join('');
+
       return `<section class="explorer-root-group">
         <h5 class="explorer-root-heading"><span>Root ${escapeHtml(group.root)}</span><small>${group.words.length.toLocaleString()} forms · ${group.count.toLocaleString()} records</small></h5>
         <div class="explorer-word-badges">${wordBadges}</div>
@@ -470,11 +527,32 @@
   });
   rootGroupsElement.addEventListener('click', event => {
     const button = event.target.closest('[data-word-key]');
+    if (event.target.closest('a.concordance-link')) return;
     if (button) {
       const word = activeWords.get(button.dataset.wordKey);
       if (word) selectWord(word);
     }
   });
+
+  rootGroupsElement.addEventListener('keydown', event => {
+    if (event.target.closest('a.concordance-link')) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const button = event.target.closest('[data-word-key]');
+    if (button) {
+      event.preventDefault();
+      const word = activeWords.get(button.dataset.wordKey);
+      if (word) selectWord(word);
+    }
+  });
+
+
+function rootConcordanceUrl(root) {
+  if (!root || root === '--' || root.startsWith('(')) return '';
+  // Replace Tet ('T') with 'f', lowercase for filename/anchor
+  const normalized = root.replace(/T/g, 'f').toLowerCase();
+  const prefix = normalized.slice(0, 2);
+  return `${prefix}.html#${normalized}`;
+}
 
   function initialBookId() {
     const requested = fold(new URLSearchParams(window.location.search).get('book')).replace(/[\s-]+/g, '_');
