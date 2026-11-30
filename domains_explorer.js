@@ -82,12 +82,18 @@ const lemmaToRoots = new Map();
     return decoded;
   }
 // Maps folded English lemma -> Map(root -> { domains: Set, books: Set, count: number })
+function isValidLemma(rawLemma) {
+  const cleaned = (rawLemma || '').trim().toLowerCase();
+  return Boolean(cleaned && cleaned !== '--' && cleaned !== 'is null' && cleaned !== 'null');
+}
+
+
 function buildLemmaRootMap(allRows) {
   lemmaToRoots.clear();
   for (const item of allRows) {
     const rawLemma = (item.l || '').trim();
     const root = (item.r || '').trim();
-    if (!rawLemma || rawLemma === '--' || !root || root === '--') continue;
+    if (!isValidLemma(rawLemma) || !root || root === '--') continue;
 
     const folded = fold(rawLemma);
     if (!lemmaToRoots.has(folded)) lemmaToRoots.set(folded, new Map());
@@ -319,9 +325,8 @@ function buildWordGroups() {
         groups.set(key, word);
       }
       word.rows.push(item);
-
       const rawLemma = (item.l || '').trim();
-      if (rawLemma && rawLemma !== '--') {
+      if (isValidLemma(rawLemma)) {
         const foldedLemma = fold(rawLemma);
         const rootMap = lemmaToRoots.get(foldedLemma);
         if (rootMap && rootMap.size > 1 && !word.sharedLemmas.has(foldedLemma)) {
