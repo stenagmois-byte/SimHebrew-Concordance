@@ -23,7 +23,7 @@ The project comprises two parallel, interrelated production tracks governed by a
 ## 📖 Track 1: Publication Pipeline (Print PDFs & Kindle ePubs)
 
 ### 1. Master Source Formats & Hierarchy
-* **Master Copy of Record:** The SVG-based ePub in the Calibre Library is the authoritative master.
+* **Master Copy of Record:** The SVG-based ePub in the Calibre Library is the authoritative master. -- note that there are a special set of headings in the Psalms from an earlier publication. They will be overridden by automated changes from the database which does not contain those headings -- describing the first used recurring words in each psalm.
   - *The htmml for these files comes from the database via script5 of the concord form -- html goes to download directory and 1 epub at a time goes in the input directory -- then run replacehtml.py -- beautify all files -- check epub -- and save.
 * **Print PDFs:** Always generated directly from the SVG copy of the ePub.
   - *Single Volume:* Export directly from Calibre.
