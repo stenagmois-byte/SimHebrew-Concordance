@@ -88,12 +88,21 @@ The six `*_DATA_TABLE.json` files are Oracle-named extracts by filename. Their e
 
 Other top-level files are translation/punctuation working sets or variants by filename. The owner confirms that translation-review working files are critical and currently in use; retain them while their individual review roles are documented. Do not treat variant names or older timestamps as evidence that a review file is disposable:
 To validate commas run in power shell against latest created json:
-python "C:\Users\Bob\GitHub\SimHebrew-Concordance\punctuation_audit_v2.py" "C:\Users\Bob\Downloads\cand_final_tnc.json" "C:\Users\Bob\Downloads\cand_final_tnc_punctuation_review.txt" --checks-only --sql-output "C:\Users\Bob\Downloads\cand_final_tnc_candidate_updates.sql"
+python "C:\Users\Bob\GitHub\SimHebrew-Concordance\punctuation_audit_v2.py" "C:\Users\Bob\Downloads\prose_cand_final.json" "C:\Users\Bob\Downloads\cand_final_tnc_punctuation_review.txt" --checks-only --sql-output "C:\Users\Bob\Downloads\cand_final_tnc_candidate_updates.sql"
 
 
 `ezekielto_thetwelve2_commas.json`, `ezekieltomalachi_commas.json`, `fivescrolls2.json`, `fivescrolls_commas.json`, `Is_je__commas.json`, `joshua_judges_commas-2.json`, `joshua_judges_commas.json`, `num261.json`, `tnc.json`, `tnc_commas.json`, `tnc_commas1.json`, `torah2_commas.json`, `torah_commas.json`.
 
 `opensheetmusicdisplay/build/osmd_block.json` and `pbdeeplink_block.json` are bundled metadata from a roughly two-year-old OpenSheetMusicDisplay site experiment, not Oracle project datasets. The owner considers this display approach obsolete: it creates a visual conflict with the books and would involve roughly 34,000 score images for about 23,000 verses. Mark these as **obsolete legacy artifacts / removal candidates**, but do not remove them as part of this documentation pass.
+## AI Analysis (added 2026-12-08; not part of the 2026-11-21 inventory)
+
+| File | Purpose |
+|---|---|
+| `ai_analysis.html` | AI Analysis — Words and Music. Verse-level browser joining words to music, with combined filters by book, genre, final cadence, phrase shape and semantic domain, and a verse MP3 player per row. Follows the Accent Sequence Browser pattern (static page + generated JSON index, filtering in the browser). |
+| `ai_analysis_findings.html` | Findings and laws subpage: verified counts and the abstracted laws being gradually derived, each linked back to the filtered verses, with verse MP3 players. |
+| `ai_analysis_index.json` | Verse-level index for the AI Analysis page (4,675 verses: Psalms, Proverbs, Job, Jonah, Song). Per verse: book/chapter/verse, genre, contour, final cadence, phrase shape, opening degree, first/final word (gloss, root, domain), all domains, English verse, Hebrew words, verse audio path. Two verses excluded and listed in the index metadata (Psalms 98:3, 102:4 — chapters file merges two words into one row; music correct, not fixed by hand by author's decision). |
+| `generate_ai_analysis_index.py` | Builds `ai_analysis_index.json` from `musicscores/` + `chapters/` in the repo. Run from the repo root. Extend the `BOOKS` list to add a book. Join rule: syllables group into words by trailing hyphen; a `"--"` score row (empty lyric, Psalm 27:13) is a word boundary, not a syllable. |
+
 
 ## Python inventory
 

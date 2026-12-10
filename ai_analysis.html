@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="qstyles.css">
+  <script src="./menu.js" defer></script>
+  <title>AI Analysis — Words and Music</title>
+  <style>
+    .analysis-page { max-width: 1180px; margin: 0 auto; padding: 0 18px 40px; }
+    .analysis-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:18px 0 10px; padding:14px; background:#fffcf4; border:1px solid #ddd; }
+    .analysis-filters label { display:grid; gap:4px; color:#444; font: .9rem sans-serif; }
+    .analysis-filters select,.analysis-filters input { min-height:34px; padding:5px 8px; border:1px solid #bbb; background:white; }
+    .analysis-filters input[type=search] { min-width:200px; }
+    #summary { margin-left:auto; color:#555; font: .9rem sans-serif; }
+    .method-note { color:#555; font-size:.94rem; }
+    .findings { background:#f7f3ea; border:1px solid #ddd; padding:12px 16px; margin:14px 0; font-size:.95rem; }
+    .findings b { color:#800000; }
+    .analysis-table { width:100%; border-collapse:collapse; margin:20px 0; background:white; font-family:sans-serif; font-size:.92rem; }
+    .analysis-table th { position:sticky; top:58px; z-index:2; background:#f3f0e8; color:#800000; text-align:left; }
+    .analysis-table th,.analysis-table td { padding:10px 12px; border:1px solid #ddd; vertical-align:top; }
+    .ref { white-space:nowrap; font-weight:bold; }
+    .ref a { color:#800000; text-decoration:none; }
+    .ref a:hover { text-decoration:underline; }
+    .contour { font-family:monospace; letter-spacing:1px; }
+    details { margin:10px 0; }
+    details summary { cursor:pointer; color:#800000; font-size:.95rem; }
+    .heb { direction:rtl; text-align:right; font: 1.15rem/1.6 'Times New Roman',serif; }
+    .gloss { color:#444; font-size:.88rem; }
+    .empty { padding:24px; color:#666; text-align:center; }
+    .pagination { display:flex; justify-content:center; align-items:center; gap:12px; font-family:sans-serif; }
+    .pagination button { padding:6px 12px; color:white; background:#800000; border:0; border-radius:3px; cursor:pointer; }
+    .pagination button:disabled { opacity:.45; cursor:default; }
+    @media (max-width:700px) { .analysis-page { padding:0 10px 30px; } .analysis-table th,.analysis-table td { padding:8px 6px; } .ref { white-space:normal; } #summary { width:100%; margin-left:0; } }
+  </style>
+</head>
+<body>
+  <main class="analysis-page">
+    <h1>AI Analysis</h1>
+    <p class="subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;">Words and Music</p>
+    <p>Every verse below joins the words to the music: the Hebrew words with their roots, English glosses and semantic domains, against the contour (shape) of the verse. Filter by book, by genre, by the final cadence, by the phrase shape, and by the domain of the first word, the final word, or any word in the verse. Hear each verse with the player in its row.</p>
+    <details><summary>Method ▸</summary>
+    <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour — and is to be reconciled with the site's own phrase division. A few verses are excluded and listed below, not silently dropped — where the score and the chapters file disagree on word boundaries. Some are errors in the score, being repaired by hand; the chapters file is not fixed by hand, by decision. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
+    </details>
+    <p><a href="ai_analysis_findings.html">Findings and laws →</a></p>
+    <details><summary>Findings and laws ▸</summary>
+    <p>What the joined data shows so far, and the abstracted laws being gradually derived, each with its counts and a link back to the verses. Some of these may already be known in the Hebrew tradition; they were discovered here through Suzanne Haïk-Vantoura's deciphering key.</p>
+    </details>
+    <div class="findings" id="findings">Loading…</div>
+    <div class="analysis-filters">
+      <label>Book<select id="book"><option value="">All books</option></select></label>
+      <label>Genre<select id="genre"><option value="all">All</option><option value="prose">Prose</option><option value="poetry">Poetry</option></select></label>
+      <label>Final cadence<select id="cadence">
+        <option value="">Any</option>
+        <option value="B4">B4 → E4 (dominant to tonic)</option>
+        <option value="F#4">F♯4 → E4</option>
+        <option value="F4">F4 → E4</option>
+        <option value="A4">A4 → E4</option>
+        <option value="G#4">G♯4 → E4</option>
+        <option value="G4">G4 → E4</option>
+        <option value="C5">C5 → E4</option>
+        <option value="E">E4 only</option>
+      </select></label>
+      <label>Phrase shape<select id="shape">
+        <option value="">Any</option>
+        <option value="1-1">(1-1) colon</option>
+        <option value="1-2-1">(1-2-1) bi-colon-f#</option>
+        <option value="1-4-1">(1-4-1) bi-colon-A</option>
+        <option value="1-2-4-1">(1-2-4-1) tri-colon</option>
+      </select></label>
+      <label>Domain applies to<select id="domain-scope">
+        <option value="any">Any word in the verse</option>
+        <option value="first">First word</option>
+        <option value="final">Final word</option>
+      </select></label>
+      <label>Domain<select id="domain"><option value="">Any domain</option></select></label>
+      <label>Reference, gloss, root, or Hebrew word<input id="search" type="search" placeholder="e.g. Psalm 136:1, selah, ksd, חסד"></label>
+      <span id="summary" aria-live="polite">Loading analysis index…</span>
+    </div>
+    <table class="analysis-table">
+      <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>First word</th><th>Final word</th><th>English (word glosses in order)</th><th>Listen</th></tr></thead>
+      <tbody id="results"><tr><td colspan="8" class="empty">Loading index…</td></tr></tbody>
+    </table>
+    <div class="pagination"><button id="previous">Previous</button><span id="page-label"></span><button id="next">Next</button></div>
+    <p class="method-note" id="excluded"></p>
+  </main>
+  <script>
+    const PAGE_SIZE = 50;
+    let indexData;
+    let currentPage = 0;
+    const cadenceLabel = c => c === 'E' ? 'E4 only' : `${c} → E4`;
+    function reference(v) { return `${indexData.books[String(v.b)]} ${v.c}:${v.v}`; }
+    function matches(v) {
+      const book = document.getElementById('book').value;
+      const genre = document.getElementById('genre').value;
+      const cadence = document.getElementById('cadence').value;
+      const shape = document.getElementById('shape').value;
+      const domain = document.getElementById('domain').value;
+      const scope = document.getElementById('domain-scope').value;
+      const search = document.getElementById('search').value.trim().toLocaleLowerCase();
+      if (book && String(v.b) !== book) return false;
+      if (genre !== 'all' && v.g !== genre) return false;
+      if (cadence && v.cad !== cadence) return false;
+      if (shape && v.shape !== shape) return false;
+      if (domain) {
+        if (scope === 'first' && v.fw[2] !== domain) return false;
+        if (scope === 'final' && v.lw[2] !== domain) return false;
+        if (scope === 'any' && !v.dom.includes(domain)) return false;
+      }
+      if (search) {
+        const letters = v.cont.replace(/[^A-G]/g, '');
+        const hay = [reference(v), v.eng, v.fw[0], v.fw[1], v.lw[0], v.lw[1], v.cont, letters, v.heb.join(' ')].join(' ').toLocaleLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    }
+    function render() {
+      const filtered = indexData.verses.filter(matches);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      currentPage = Math.min(currentPage, totalPages - 1);
+      const pageRows = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+      const body = document.getElementById('results'); body.replaceChildren();
+      if (!pageRows.length) body.innerHTML = '<tr><td colspan="8" class="empty">No verses match these filters.</td></tr>';
+      for (const v of pageRows) {
+        const row = document.createElement('tr');
+        const ref = document.createElement('td'); ref.className = 'ref';
+        const link = document.createElement('a');
+        link.href = `ornament_chapter.html?book=${encodeURIComponent(indexData.books[String(v.b)].toUpperCase())}&chapter=${v.c}`;
+        link.textContent = `${reference(v)} 📖`;
+        ref.append(link); row.append(ref);
+        const cont = document.createElement('td'); cont.className = 'contour'; cont.textContent = `[ ${v.cont} ]`; row.append(cont);
+        const cad = document.createElement('td'); cad.textContent = cadenceLabel(v.cad); row.append(cad);
+        const shape = document.createElement('td'); shape.textContent = `(${v.shape})`; row.append(shape);
+        const fw = document.createElement('td'); fw.innerHTML = `<b>${escapeHtml(v.fw[0])}</b><br><span class="gloss">${escapeHtml(v.fw[1])} · ${escapeHtml(v.fw[2])}</span>`; row.append(fw);
+        const lw = document.createElement('td'); lw.innerHTML = `<b>${escapeHtml(v.lw[0])}</b><br><span class="gloss">${escapeHtml(v.lw[1])} · ${escapeHtml(v.lw[2])}</span>`; row.append(lw);
+        const eng = document.createElement('td'); eng.textContent = v.eng; row.append(eng);
+        const listen = document.createElement('td');
+        const audio = document.createElement('audio'); audio.src = v.audio; audio.controls = true; audio.preload = 'none'; audio.style.width = '140px';
+        listen.append(audio); row.append(listen);
+        body.append(row);
+      }
+      document.getElementById('summary').textContent = `${filtered.length.toLocaleString()} verses · ${indexData.verses.length.toLocaleString()} indexed`;
+      document.getElementById('page-label').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+      document.getElementById('previous').disabled = currentPage === 0;
+      document.getElementById('next').disabled = currentPage >= totalPages - 1;
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    fetch('./ai_analysis_index.json').then(response => {
+      if (!response.ok) throw new Error('Could not load the analysis index.');
+      return response.json();
+    }).then(data => {
+      indexData = data;
+      const bookSel = document.getElementById('book');
+      Object.entries(data.books).sort((a,b) => Number(a[0])-Number(b[0])).forEach(([value, name]) => {
+        const option = document.createElement('option'); option.value = value; option.textContent = name; bookSel.append(option);
+      });
+      const domSel = document.getElementById('domain');
+      data.domains.forEach(d => { const option = document.createElement('option'); option.value = d; option.textContent = d; domSel.append(option); });
+      const ps = data.verses.filter(v => v.b === 27);
+      const selah = ps.filter(v => v.lw[0] === 'selah');
+      const kind = ps.filter(v => v.lw[0] === 'his kindness');
+      document.getElementById('findings').innerHTML =
+        `What the joined data shows so far (${data.meta.verses.toLocaleString()} verses: Psalms, Proverbs, Job, Jonah, Song). ` +
+        `The B4→E4 close never occurs in prose (0 of ${data.verses.filter(v => v.g === 'prose').length} verses) and occurs in roughly a third to almost a half of poetry verses. ` +
+        `In the Psalms, a verse ending on the word “selah” closes B4→E4 in <b>${selah.filter(v => v.cad === 'B4').length} of ${selah.length}</b> verses, and a verse ending on “his kindness” in <b>${kind.filter(v => v.cad === 'B4').length} of ${kind.length}</b>. ` +
+        `Use the filters above to check any such claim against the verses themselves — that is the point of this page. ` +
+        `The fuller account, with the laws being derived, is on the <a href="ai_analysis_findings.html">Findings and laws</a> subpage.`;
+      const byBook = {};
+      (data.meta.mismatches || []).forEach(m => {
+        const name = m.book.charAt(0) + m.book.slice(1).toLowerCase();
+        (byBook[name] = byBook[name] || []).push(`${m.chapter}:${m.verse}`);
+      });
+      const excludedList = Object.entries(byBook).map(([book, refs]) => `${book} ${refs.join(', ')}`).join('; ') || 'none';
+      document.getElementById('excluded').textContent =
+        'Excluded from this index (listed, not silently dropped): ' + excludedList + '.';
+      const params = new URLSearchParams(location.search);
+      for (const id of ['book','genre','cadence','shape','domain-scope','domain','search']) if (params.has(id)) document.getElementById(id).value = params.get(id);
+      for (const id of ['book','genre','cadence','shape','domain-scope','domain','search']) document.getElementById(id).addEventListener('input', () => {currentPage=0;render();});
+      document.getElementById('previous').addEventListener('click', () => {currentPage--;render();});
+      document.getElementById('next').addEventListener('click', () => {currentPage++;render();});
+      render();
+    }).catch(error => { document.getElementById('results').innerHTML = `<tr><td colspan="8" class="empty">${error.message} Run generate_ai_analysis_index.py to create ai_analysis_index.json.</td></tr>`; });
+  </script>
+</body>
+</html>

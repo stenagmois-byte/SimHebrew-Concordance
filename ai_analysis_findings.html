@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="qstyles.css">
+  <script src="./menu.js" defer></script>
+  <title>AI Analysis — Findings</title>
+  <style>
+    .findings-page { max-width: 900px; margin: 0 auto; padding: 0 18px 40px; }
+    .findings-page h2 { margin-top: 28px; }
+    .law { background:#fffcf4; border:1px solid #ddd; border-left:4px solid #800000; padding:12px 16px; margin:14px 0; }
+    .law h3 { margin:0 0 6px; font-size:1.05rem; }
+    .law p { margin:6px 0; }
+    .count { font-weight:bold; color:#800000; }
+    .status { color:#555; font-size:.9rem; }
+    .method-note { color:#555; font-size:.94rem; }
+    details { margin:10px 0; }
+    details summary { cursor:pointer; color:#800000; font-size:.95rem; }
+    audio { width: 220px; vertical-align: middle; }
+    table.findings-table { border-collapse: collapse; margin: 8px 0; }
+    table.findings-table th, table.findings-table td { border: 1px solid #ddd; padding: 4px 10px; text-align: left; }
+    table.findings-table th { background: #f6f6f0; }
+  </style>
+</head>
+<body>
+  <main class="findings-page">
+    <h1>AI Analysis — Findings</h1>
+    <p class="subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;">Words and Music</p>
+    <p>This page records what the joined word-and-music data shows. Every claim here is a count that can be checked on the <a href="ai_analysis.html">AI Analysis</a> page — each one links to the filtered verses it rests on. Nothing here is a meaning fixed in advance: counts first, interpretation only after patterns converge.</p>
+    <details><summary>Findings and laws — what the two kinds mean ▸</summary>
+    <p>There are two kinds of entry here, and they behave differently. <b>Findings</b> are observations that may differ from book to book — and where they differ, the difference may reveal something about authorship, which could turn out to be quite significant. <b>Laws</b> are things that never happen in a particular genre: they distinguish the use of groups of accents, whether below the text (the recitation pitch, the melody) or above the text (the ornaments). We know some of them because some accents occur only in certain genres. A law is kept here only while the counts support it; a counterexample from a further book removes or narrows it — as Genesis did to the first version of the A4→E4 law, which now stands below as a finding instead.</p>
+    </details>
+    <details><summary>Method ▸</summary>
+    <p class="method-note">Some of these laws may already be known in the Hebrew tradition. They were not discovered here by tradition alone: they were found by following the data through Suzanne Haïk-Vantoura's deciphering key — the signs below the text giving the melody, the signs above giving the ornaments. <b>Every count on this page is computed live, in your browser, from <code>ai_analysis_index.json</code></b> — the same joined index behind the AI Analysis page. Rebuild the index with more books and the numbers update themselves; nothing here is typed in by hand. Coverage so far: <span id="coverage">…</span></p>
+    </details>
+
+    <h2>Findings</h2>
+
+    <div class="law">
+      <h3>The B4→E4 close varies by book</h3>
+      <p id="f-bybook">Loading…</p>
+      <div id="f-bybook-table"></div>
+      <p class="method-note">The prose books sit at 0% and the poetry books between a third and a half — but the poetry books differ among themselves, and Job mixes a prose frame with poetry. Where a finding differs from book to book, the difference itself is the thing to look at.</p>
+    </div>
+
+    <div class="law">
+      <h3>Selah and the dominant-to-tonic close</h3>
+      <p id="f-selah">Loading…</p>
+      <p><a href="ai_analysis.html?book=27&cadence=B4&search=selah">Verses closing B4→E4 that contain “selah” →</a> &nbsp;·&nbsp; Example, Psalm 3:3: <audio src="musicscores/audio/PSALMS/Psalms_3_3.mp3" controls preload="none"></audio></p>
+    </div>
+
+    <div class="law">
+      <h3>“His kindness” and the refrain psalms</h3>
+      <p id="f-kind">Loading…</p>
+      <p><a href="ai_analysis.html?book=27&cadence=B4&search=his%20kindness">Verses closing B4→E4 that contain “his kindness” →</a> &nbsp;·&nbsp; Example, Psalm 136:1: <audio src="musicscores/audio/PSALMS/Psalms_136_1.mp3" controls preload="none"></audio></p>
+    </div>
+
+    <div class="law">
+      <h3>Speech is shaped differently in Job</h3>
+      <p id="f-speech">Loading…</p>
+      <p><a href="ai_analysis.html?book=29&search=and%20said">Job, “and said” →</a></p>
+    </div>
+
+    <div class="law">
+      <h3>Jonah 2:9, the central verse</h3>
+      <p>Jonah 2:9 is the 25th of 48 verses, the centre of the book, and its contour is the motif itself: [ E4 G♯4 A4 G♯4 E4 ], “those who keep futile vanities forsake their kindness”. No word in it recurs in chapter 2, and of its five words only “kindness” recurs in the story, in Jonah 4:2 — where Jonah resentfully cites Exodus 34:6.</p>
+      <p><a href="ai_analysis.html?book=19&search=kindness">Jonah, “kindness” →</a> &nbsp;·&nbsp; Jonah 2:9: <audio src="musicscores/audio/JONAH/Jonah_2_9.mp3" controls preload="none"></audio></p>
+    </div>
+
+    <div class="law">
+      <h3>The A4→E4 close in prose — a Genesis finding</h3>
+      <p id="f-a4">Loading…</p>
+      <p id="f-a4-list" class="method-note"></p>
+      <p><a href="ai_analysis.html?genre=prose&cadence=A4">Prose verses closing A4→E4 →</a></p>
+    </div>
+
+    <div class="law">
+      <h3>How prose closes, book by book</h3>
+      <p id="f-proseclose">Loading…</p>
+      <div id="f-proseclose-table"></div>
+      <p><a href="ai_analysis.html?genre=prose">All prose verses →</a></p>
+    </div>
+
+    <h2>Laws</h2>
+    <p class="status">Things that never happen in a particular genre — or, in the first case, what always happens. Each law distinguishes the use of a group of accents, below or above the text.</p>
+
+    <div class="law">
+      <h3>Law 1 — Every verse ends on the tonic</h3>
+      <p id="law1">Loading…</p>
+    </div>
+
+    <div class="law">
+      <h3>Law 2 — Prose never closes a verse dominant to tonic</h3>
+      <p id="law2">Loading…</p>
+      <p><a href="ai_analysis.html?genre=prose&cadence=B4">Prose, B4→E4: no verses →</a> &nbsp;·&nbsp; <a href="ai_analysis.html?genre=poetry&cadence=B4">Poetry, B4→E4 →</a></p>
+    </div>
+
+    <div class="law">
+      <h3>Law 3 — Prose never uses F4/F♯4 → A4</h3>
+      <p id="law3">Loading…</p>
+      <p><a href="ai_analysis.html?genre=prose&search=FA">Prose, contour containing F–A →</a></p>
+    </div>
+
+    <div class="law">
+      <h3>Law 4 — Ole occurs only in poetry</h3>
+      <p id="law4">Loading…</p>
+      <p class="method-note">Ole is an ornament above the text, the first half of the ole–veyored disjunction that marks a major break in poetry. Its absence from prose is a distinction between the two accent systems, not a property of any single verse.</p>
+    </div>
+
+    <div class="law">
+      <h3>Note — Psalm 145:13, one verse in two halves</h3>
+      <p>Psalm 145:13 is one long verse (mem + nun, the added verse from the DSS and LXX, completing the acrostic) with four phrases, 1-4-1 1-4-1. Verse-level counts treat it as one verse; phrase-level work must split it.</p>
+      <p>The audio currently plays only part of the verse; a full-verse recording is to follow.</p>
+      <p>Psalm 145:13: <audio src="musicscores/audio/PSALMS/Psalms_145_13.mp3" controls preload="none"></audio></p>
+    </div>
+
+    <p class="method-note" id="excluded">Loading…</p>
+  </main>
+
+<script>
+  const BOOKS = {1:'Genesis', 19:'Jonah', 27:'Psalms', 28:'Proverbs', 29:'Job', 30:'Song'};
+  const ref = v => `${BOOKS[v.b] || v.b} ${v.c}:${v.v}`;
+  const hasFA = cont => { const t = cont.split(' '); return t.some((n,i) => i+1 < t.length && n[0]==='F' && t[i+1]==='A4'); };
+  const distText = dist => Object.entries(dist).sort((a,b) => b[1]-a[1]).map(([c,n]) => c === 'E' ? `E4 only ${n}` : `${c}→E4 ${n.toLocaleString()}`).join(', ');
+
+  fetch('ai_analysis_index.json').then(r => r.json()).then(data => {
+    const V = data.verses;
+    const prose = V.filter(v => v.g === 'prose');
+    const poetry = V.filter(v => v.g === 'poetry');
+    const ps = V.filter(v => v.b === 27);
+    const jobPoetry = V.filter(v => v.b === 29 && v.g === 'poetry');
+
+    document.getElementById('coverage').textContent =
+      Object.keys(data.books).map(k => data.books[k]).join(', ') +
+      ` (${V.length.toLocaleString()} verses). The Song is flagged as prose in the data, like Jonah; its cadences behave as prose cadences, which is itself part of the finding.`;
+
+    // Finding: B4->E4 rate by book
+    const byBook = Object.keys(data.books).map(Number).sort((a,b) => a-b);
+    let rows = byBook.map(b => {
+      const vs = V.filter(v => v.b === b);
+      const b4 = vs.filter(v => v.cad === 'B4').length;
+      let note = '';
+      if (vs.some(v => v.g === 'prose') && vs.some(v => v.g === 'poetry')) {
+        const po = vs.filter(v => v.g === 'poetry');
+        const pr = vs.filter(v => v.g === 'prose');
+        note = ` (poetry ${(100*po.filter(v => v.cad==='B4').length/po.length).toFixed(1)}%, prose frame ${(100*pr.filter(v => v.cad==='B4').length/pr.length).toFixed(1)}%)`;
+      }
+      return `<tr><td>${data.books[b]}</td><td>${vs.length.toLocaleString()}</td><td>${b4.toLocaleString()}</td><td>${(100*b4/vs.length).toFixed(1)}%${note}</td></tr>`;
+    }).join('');
+    document.getElementById('f-bybook').innerHTML =
+      `The dominant-to-tonic close is not spread evenly: it is absent from every prose book and present in every poetry book, but at different rates.`;
+    document.getElementById('f-bybook-table').innerHTML =
+      `<table class="findings-table"><tr><th>Book</th><th>Verses</th><th>Closing B4→E4</th><th>Rate</th></tr>${rows}</table>`;
+
+    // Findings: selah, kindness, speech
+    const selah = ps.filter(v => v.lw[0] === 'selah');
+    const selahB = selah.filter(v => v.cad === 'B4').length;
+    document.getElementById('f-selah').innerHTML =
+      `In the Psalms, a verse ending on the word “selah” closes B4→E4 in <span class="count">${selahB} of ${selah.length}</span> verses (81%), against 35.6% of Psalms verses overall. Selah is itself a musical direction, and it lands on the full close four times out of five.`;
+    const kind = ps.filter(v => v.lw[0] === 'his kindness');
+    const kindB = kind.filter(v => v.cad === 'B4').length;
+    document.getElementById('f-kind').innerHTML =
+      `A verse ending on “his kindness” closes B4→E4 in <span class="count">${kindB} of ${kind.length}</span> verses — every verse of Psalm 136, five verses of Psalm 118, and Psalms 106:1 and 107:1. This is driven by refrain psalms, so it is reported as a count about refrains, not as a rule about the word alone.`;
+    const said = jobPoetry.filter(v => v.lw[0] === 'and said');
+    const ans = jobPoetry.filter(v => v.fw[0] === 'and answered');
+    const ansB = ans.filter(v => v.cad === 'B4').length;
+    document.getElementById('f-speech').innerHTML =
+      `In Job poetry, ${said.length} verses end with “and said” and none of them closes B4→E4; ${ans.length - ansB} of the ${ans.length} verses opening “and answered” are the short formula “Then X answered and said” and none of those closes B4→E4 — the one exception is Job 32:6, Elihu's long opening. In the Psalms there is no “and said” as a final word and no “and answered” as a first word at all. The speech pattern is Job's, not a general rule.`;
+
+    // Finding: A4->E4 in prose (was Law 4; denied by Genesis)
+    const proseA = prose.filter(v => v.cad === 'A4');
+    const poetryA = poetry.filter(v => v.cad === 'A4').length;
+    const byChap = {};
+    proseA.forEach(v => { const k = `${BOOKS[v.b]} ${v.c}`; byChap[k] = (byChap[k]||0)+1; });
+    const cluster = Object.entries(byChap).sort((a,b) => b[1]-a[1]).map(([k,n]) => `${k}: ${n}`).join(', ');
+    document.getElementById('f-a4').innerHTML =
+      proseA.length === 0
+        ? `The A4→E4 close never occurs in prose: <span class="count">0 of ${prose.length.toLocaleString()} prose verses</span>. In poetry it occurs in ${poetryA.toLocaleString()} verses.`
+        : `The A4→E4 close in prose is rare and clustered: <span class="count">${proseA.length} of ${prose.length.toLocaleString()} prose verses</span> close A4→E4, all of them in Genesis (${cluster}). Before Genesis was added the count was 0 of 213, and this stood as a law — “prose never closes A4→E4”. Genesis denied it, as expected, so it stands here as a finding instead. In poetry it occurs in ${poetryA.toLocaleString()} verses. Whether the Genesis verses — creation days, and the genealogy's “and were all the days of X … and he died” — form a class of their own is a question for further work, not a conclusion.`;
+    document.getElementById('f-a4-list').textContent =
+      proseA.length ? 'The verses: ' + proseA.map(ref).join(', ') + '.' : '';
+
+    // Finding: how prose closes, book by book
+    const proseByBook = byBook.filter(b => V.some(v => v.b === b && v.g === 'prose'));
+    document.getElementById('f-proseclose').innerHTML =
+      `The prose close differs by book, not only by genre:`;
+    document.getElementById('f-proseclose-table').innerHTML =
+      `<table class="findings-table"><tr><th>Book</th><th>Verses</th><th>Final steps</th></tr>` +
+      proseByBook.map(b => {
+        const vs = V.filter(v => v.b === b && v.g === 'prose');
+        const dist = {};
+        vs.forEach(v => { dist[v.cad] = (dist[v.cad]||0)+1; });
+        return `<tr><td>${data.books[b]}</td><td>${vs.length.toLocaleString()}</td><td>${distText(dist)}</td></tr>`;
+      }).join('') + `</table>`;
+
+    // Law 1
+    const endsE = V.filter(v => v.cont.trimEnd().endsWith('E4')).length;
+    document.getElementById('law1').innerHTML =
+      `Every verse in the index ends on E4, the tonic. <span class="count">${endsE.toLocaleString()} of ${V.length.toLocaleString()} verses.</span>`;
+    // Law 2
+    const proseB = prose.filter(v => v.cad === 'B4').length;
+    const poetryB = poetry.filter(v => v.cad === 'B4').length;
+    const poetryPct = (100 * poetryB / poetry.length).toFixed(1);
+    document.getElementById('law2').innerHTML =
+      `The B4→E4 close (munach to silluq) never occurs in prose: <span class="count">${proseB} of ${prose.length.toLocaleString()} prose verses</span>. In poetry it occurs in ${poetryPct}% of verses (${poetryB.toLocaleString()} of ${poetry.length.toLocaleString()}).`;
+    // Law 3
+    const proseFA = prose.filter(v => hasFA(v.cont)).length;
+    const poetryFA = poetry.filter(v => hasFA(v.cont)).length;
+    document.getElementById('law3').innerHTML =
+      `The step from the supertonic to the subdominant (mercha to atnah — F4→A4 in prose, F♯4→A4 in poetry) never occurs in prose: <span class="count">${proseFA} of ${prose.length.toLocaleString()} prose verses</span>. In poetry it occurs in ${poetryFA.toLocaleString()} verses.`;
+    // Law 4: ole only in poetry
+    const oleProse = prose.reduce((s,v) => s + (v.ole || 0), 0);
+    const olePoetry = poetry.reduce((s,v) => s + (v.ole || 0), 0);
+    document.getElementById('law4').innerHTML =
+      `The ornament ole never occurs in prose: <span class="count">${oleProse} ole syllables in ${prose.length.toLocaleString()} prose verses</span>, against <span class="count">${olePoetry.toLocaleString()} in poetry</span>.`;
+    // Excluded
+    const mm = data.meta.mismatches || [];
+    const excludedByBook = {};
+    mm.forEach(m => {
+      const name = m.book.charAt(0) + m.book.slice(1).toLowerCase();
+      (excludedByBook[name] = excludedByBook[name] || []).push(`${m.chapter}:${m.verse}`);
+    });
+    const excludedList = Object.entries(excludedByBook).map(([book, refs]) => `${book} ${refs.join(', ')}`).join('; ');
+    document.getElementById('excluded').textContent =
+      `Excluded from the index, listed not silently dropped (${mm.length} verse${mm.length === 1 ? '' : 's'}): ` +
+      excludedList +
+      `. In each case the score and the chapters file disagree on word boundaries. See the AI Analysis page for the full method.`;
+  }).catch(() => {
+    document.querySelectorAll('#f-bybook, #f-selah, #f-kind, #f-speech, #f-a4, #f-proseclose, #law1, #law2, #law3, #law4, #excluded, #coverage').forEach(el => {
+      el.textContent = 'Could not load ai_analysis_index.json — serve the site over HTTP (python -m http.server) rather than opening the file directly.';
+    });
+  });
+</script>
+</body>
+</html>

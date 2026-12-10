@@ -220,6 +220,10 @@ document.addEventListener("DOMContentLoaded", function() {
                 <span class="btn-line1">🎯 Sublinear</span>
                 <span class="btn-line2">Phrases </span>
             </a>
+            <a href="${baseUrl}/ai_analysis.html" class="top-nav-btn">
+                <span class="btn-line1">🧠 AI Analysis</span>
+                <span class="btn-line2">Words and Music</span>
+            </a>
         </div>
     `;
     document.body.appendChild(navWrapper);
