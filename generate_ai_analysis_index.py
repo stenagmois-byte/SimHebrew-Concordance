@@ -204,7 +204,10 @@ def build_phrases(items, words, chap):
         the subdominant; a second etnahta inside the returning part
         (e.g. Psalm 145:13, Genesis 35:22) is noted as a further
         atnah boundary.
-      - ole-veyored: the word carrying an "ole" ornament; always
+      - ole-veyored: the word carrying an "ole" ornament, extended
+        to the following merkha word when the merkha syllable (F#4)
+        falls in the next word — the cadence is ole plus merkha, so
+        the boundary falls after the merkha word (Psalm 1:3). Always
         before the atnah when both occur.
       - zaqef-qatan: the word carrying a "zaqef-qatan" ornament; a
         Masoretic breath division, not a harmonic cadence.
@@ -253,7 +256,26 @@ def build_phrases(items, words, chap):
         for it in w:
             toks.update((it.get("ornament_name") or "").split())
         if "ole" in toks:
-            bnd.setdefault(wi, "ole-veyored")
+            # Ole-veyored is ole plus merkha: the cadence completes on
+            # the merkha word, so the phrase boundary falls after that
+            # word, not after the ole word (Bob, 2026-12-12; Psalm 1:3,
+            # where the merkha word is מים, "water", and the inner
+            # phrase starts on the following word). When the merkha
+            # syllable is in the ole word itself the boundary is
+            # already right. The following syllable is the merkha when
+            # it sounds F#4; other following notes are left as they
+            # stand (possible text errors, Bob's call).
+            end_wi = wi
+            for idx, it in enumerate(items):
+                if row_word[idx] == wi and "ole" in (
+                        it.get("ornament_name") or "").split():
+                    if idx + 1 < len(items):
+                        nxt = items[idx + 1]
+                        if (nxt.get("syll_note") == "F#4"
+                                and wi < row_word[idx + 1] < n - 1):
+                            end_wi = row_word[idx + 1]
+                    break
+            bnd.setdefault(end_wi, "ole-veyored")
         if "zaqef-qatan" in toks:
             bnd.setdefault(wi, "zaqef-qatan")
     bounds = sorted(set(list(bnd.keys()) + [n - 1]))
