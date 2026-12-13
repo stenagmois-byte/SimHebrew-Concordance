@@ -74,6 +74,7 @@ BOOKS = [
     ("EXODUS", "Exodus", 2, "EXODUS"),
     ("LEVITICUS", "Leviticus", 3, "LEVITICUS"),
     ("NUMBERS", "Numbers", 4, "NUMBERS"),
+    ("DEUTERONOMY", "Deuteronomy", 5, "DEUTERONOMY"),
     ("PSALMS", "The Psalms", 27, "PSALMS"),
     ("PROVERBS", "Proverbs", 28, "PROVERBS"),
     ("JOB", "Job", 29, "JOB"),
@@ -86,7 +87,7 @@ BOOKS = [
 ]
 
 # Audio: musicscores/audio/<BOOK>/<Proper>_<chapter>_<verse>.mp3
-AUDIO_PROPER = {"GENESIS": "Genesis", "EXODUS": "Exodus", "LEVITICUS": "Leviticus", "NUMBERS": "Numbers",
+AUDIO_PROPER = {"GENESIS": "Genesis", "EXODUS": "Exodus", "LEVITICUS": "Leviticus", "NUMBERS": "Numbers", "DEUTERONOMY": "Deuteronomy",
                 "PSALMS": "Psalms", "PROVERBS": "Proverbs", "JOB": "Job",
                 "JONAH": "Jonah", "SONG": "Song", "RUTH": "Ruth",
                 "LAMENTATIONS": "Lamentations", "QOHELET": "Qohelet", "ESTHER": "Esther"}
