@@ -43,8 +43,8 @@ the analysis must be aware and ignore/correct on the fly):
   - A score row with lyric_syll "--" is an empty lyric in the MusicXML
     (Psalm 27:13) — treated as a word boundary, not a syllable.
   - Chapters rows that merge two words (Psalms 98:3, 102:4) cannot be
-    corrected on the fly: the verse is listed in meta.mismatches and
-    excluded from the index, not silently dropped.
+    corrected on the fly: the verse is listed in meta.mismatches as
+    pending review and left out of the index for now.
 
 Usage: run from the repo root (or with --repo <path>). Writes
 ai_analysis_index.json into the repo root, next to this script.
@@ -270,11 +270,18 @@ def build_phrases(items, words, chap):
             for idx, it in enumerate(items):
                 if row_word[idx] == wi and "ole" in (
                         it.get("ornament_name") or "").split():
-                    if idx + 1 < len(items):
-                        nxt = items[idx + 1]
-                        if (nxt.get("syll_note") == "F#4"
-                                and wi < row_word[idx + 1] < n - 1):
-                            end_wi = row_word[idx + 1]
+                    # The merkha F#4 usually sounds on the next syllable,
+                    # but in 25 of 406 ole verses it arrives one syllable
+                    # late, the intervening syllable repeating the ole
+                    # pitch; in two of those (Psalms 53:3, 142:7) the
+                    # delayed F#4 crosses a word boundary. So look ahead
+                    # two syllables for the first F#4 and end the phrase
+                    # after its word.
+                    for j in (idx + 1, idx + 2):
+                        if j < len(items) and items[j].get("syll_note") == "F#4":
+                            if wi < row_word[j] < n - 1:
+                                end_wi = row_word[j]
+                            break
                     break
             bnd.setdefault(end_wi, "ole-veyored")
         if "zaqef-qatan" in toks:
