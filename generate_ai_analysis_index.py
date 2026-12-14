@@ -75,6 +75,12 @@ BOOKS = [
     ("LEVITICUS", "Leviticus", 3, "LEVITICUS"),
     ("NUMBERS", "Numbers", 4, "NUMBERS"),
     ("DEUTERONOMY", "Deuteronomy", 5, "DEUTERONOMY"),
+    ("JOSHUA", "Joshua-Judges", 6, "JOSHUA"),
+    ("JUDGES", "Joshua-Judges", 7, "JUDGES"),
+    ("1_SAMUEL", "Samuel", 8, "1_SAMUEL"),
+    ("2_SAMUEL", "Samuel", 9, "2_SAMUEL"),
+    ("1_KINGS", "Kings", 10, "1_KINGS"),
+    ("2_KINGS", "Kings", 11, "2_KINGS"),
     ("HOSEA", "The Twelve", 15, "HOSEA"),
     ("JOEL", "The Twelve", 16, "JOEL"),
     ("AMOS", "The Twelve", 17, "AMOS"),
@@ -99,6 +105,12 @@ BOOKS = [
 
 # Audio: musicscores/audio/<BOOK>/<Proper>_<chapter>_<verse>.mp3
 AUDIO_PROPER = {"GENESIS": "Genesis", "EXODUS": "Exodus", "LEVITICUS": "Leviticus", "NUMBERS": "Numbers", "DEUTERONOMY": "Deuteronomy",
+                "JOSHUA": "Joshua",
+                "JUDGES": "Judges",
+                "1_SAMUEL": "1_Samuel",
+                "2_SAMUEL": "2_Samuel",
+                "1_KINGS": "1_Kings",
+                "2_KINGS": "2_Kings",
                 "PSALMS": "Psalms",
                 "PROVERBS": "Proverbs",
                 "JOB": "Job",
@@ -443,7 +455,7 @@ def main():
                 "segc": segc,
                 "etnahta": etnahta,
                 "open": DEGREE.get(open_key(cont[0]), 0),
-                "audio": f"musicscores/audio/{book}/{AUDIO_PROPER[book]}_{key[0]}_{key[1]}.mp3",
+                "audio": f"musicscores/audio/{book.replace('_', ' ')}/{AUDIO_PROPER[book]}_{key[0]}_{key[1]}.mp3",
                 "fw": [chap[0]["e"], chap[0]["r"], chap[0]["d"]],
                 "lw": [chap[-1]["e"], chap[-1]["r"], chap[-1]["d"]],
                 "dom": sorted({c["d"] for c in chap}),
@@ -451,7 +463,7 @@ def main():
                 "gloss": [c["e"] for c in chap],
                 "heb": [c["h"] for c in chap],
             })
-    books = {num: book.title() for book, _, num, _ in BOOKS}
+    books = {num: book.replace("_", " ").title() for book, _, num, _ in BOOKS}
     # Niceties: Jonah not "Jonah" via title is fine; Psalms/Proverbs/Job fine.
     phrase_counts = Counter()
     segment_counts = Counter()
