@@ -81,6 +81,9 @@ BOOKS = [
     ("2_SAMUEL", "Samuel", 9, "2_SAMUEL"),
     ("1_KINGS", "Kings", 10, "1_KINGS"),
     ("2_KINGS", "Kings", 11, "2_KINGS"),
+    ("ISAIAH", "Isaiah", 12, "ISAIAH"),
+    ("JEREMIAH", "Jeremiah", 13, "JEREMIAH"),
+    ("EZEKIEL", "Ezekiel", 14, "EZEKIEL"),
     ("HOSEA", "The Twelve", 15, "HOSEA"),
     ("JOEL", "The Twelve", 16, "JOEL"),
     ("AMOS", "The Twelve", 17, "AMOS"),
@@ -101,6 +104,11 @@ BOOKS = [
     ("LAMENTATIONS", "The Five Scrolls", 32, "LAMENTATIONS"),
     ("QOHELET", "The Five Scrolls", 33, "QOHELET"),
     ("ESTHER", "The Five Scrolls", 34, "ESTHER"),
+    ("DANIEL", "Daniel-Ezra-Nehemiah", 35, "DANIEL"),
+    ("EZRA", "Daniel-Ezra-Nehemiah", 36, "EZRA"),
+    ("NEHEMIAH", "Daniel-Ezra-Nehemiah", 37, "NEHEMIAH"),
+    ("1_CHRONICLES", "Chronicles", 38, "1_CHRONICLES"),
+    ("2_CHRONICLES", "Chronicles", 39, "2_CHRONICLES"),
 ]
 
 # Audio: musicscores/audio/<BOOK>/<Proper>_<chapter>_<verse>.mp3
@@ -111,6 +119,9 @@ AUDIO_PROPER = {"GENESIS": "Genesis", "EXODUS": "Exodus", "LEVITICUS": "Leviticu
                 "2_SAMUEL": "2_Samuel",
                 "1_KINGS": "1_Kings",
                 "2_KINGS": "2_Kings",
+                "ISAIAH": "Isaiah",
+                "JEREMIAH": "Jeremiah",
+                "EZEKIEL": "Ezekiel",
                 "PSALMS": "Psalms",
                 "PROVERBS": "Proverbs",
                 "JOB": "Job",
@@ -130,7 +141,12 @@ AUDIO_PROPER = {"GENESIS": "Genesis", "EXODUS": "Exodus", "LEVITICUS": "Leviticu
                 "RUTH": "Ruth",
                 "LAMENTATIONS": "Lamentations",
                 "QOHELET": "Qohelet",
-                "ESTHER": "Esther"}
+                "ESTHER": "Esther",
+                "DANIEL": "Daniel",
+                "EZRA": "Ezra",
+                "NEHEMIAH": "Nehemiah",
+                "1_CHRONICLES": "1_Chronicles",
+                "2_CHRONICLES": "2_Chronicles"}
 
 def open_key(token):
     """Single-note key for DEGREE: low octave (C4-G4) lower-case,
