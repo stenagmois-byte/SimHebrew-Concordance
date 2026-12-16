@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="qstyles.css">
   <script src="./menu.js" defer></script>
-  <title>AI Analysis — Words and Music (prototype: Hebrew column)</title>
+  <title>AI Analysis — Words and Music</title>
   <!-- PROTOTYPE 2026-12-16: English glosses / Hebrew column toggle (?col=he or ?lang=he). Domains and roots stay English, per Bob's ruling. -->
   <style>
     .analysis-page { max-width: 1180px; margin: 0 auto; padding: 0 18px 40px; }
@@ -46,7 +46,7 @@
     <details><summary>Method ▸</summary>
     <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour. The Phrases column shows the verse's intercadence segments — the harmonic structure between cadences. A segment runs from one cadence to the next and is named by degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, 1-1, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence on the supertonic. Each segment is named by its degrees and the word it runs to; the contour itself is in the Contour column, not repeated. When a segment filter is chosen, the matching segment is highlighted in the row, its portion of the contour is highlighted with it, and the English words of the phrase are lit too, the glosses being in Hebrew sequence. The boundary accents are atnah on the subdominant, the caesura where the singer rests and hearers ponder; ole-veyored on the supertonic, always before the atnah when both occur; and silluq at the verse end. Only the verse-end silluq cadences — E4 notes inside the verse are part of the phrase, not cadences. If the first note of the first word after the atnah is E4 and there are no other sublinear accents in the rest of the verse, that is an E4-only phrase (Genesis 1:3, "and there was light") — find it with segment 4-1 and segment contour E4, or with segment 1-1, which also finds that monotonic return inside a larger verse. Its frequent neighbour is the A4 E4 return, the subdominant restated before resolving (segment contour A4 E4). After the ole-veyored cadence the same shapes occur through the supertonic: F♯4 E4 closing (segment 2-1), F♯4 A4 going on to the atnah (segment 2-4). The final-cadence "E4 only (whole verse)" is different: a whole verse on the tonic, as in the psalm headings. Zaqef-qatan is breathing, not a cadence: its divisions are marked ¦ inside a segment, showing how the Masoretes divided the text, but they do not cut the harmonic phrase. A second atnah in a verse (‡, marked † where it falls) is effectively an ornament resolving to E4, so there is no 4-4 segment; the ‡ mark shows where a second atnah falls, for those who go looking. The phrase division is verified against the site's own reconciliation data (<em>reconciliation_occurrences.json</em>). Choosing a book forces its genre (only Job mixes prose and poetry), and options that cannot occur are greyed out; the domain list is grouped under the seven top-level domains, each sub-domain shown with its parent as a reminder of where it lies. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
     </details>
-    <p><a href="ai_analysis_findings.html">Findings and laws →</a></p>
+    <p class="findings-link"><a href="ai_analysis_findings.html">Findings and laws →</a></p>
     <details><summary>Findings and laws ▸</summary>
     <p>What the joined data shows so far, and the abstracted laws being gradually derived, each with its counts and a link back to the verses. Some of these may already be known in the Hebrew tradition; they were discovered here through Suzanne Haïk-Vantoura's deciphering key.</p>
     </details>
@@ -498,6 +498,10 @@
     function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
     document.querySelectorAll('.lang-toggle button').forEach(b =>
       b.addEventListener('click', () => setTextCol(b.dataset.col, true)));
+    document.querySelectorAll('.findings-link').forEach(a =>
+      a.setAttribute('href', 'ai_analysis_findings.html' +
+        (textCol === 'he' ? '?lang=he' : '')));
+
     { const p = new URLSearchParams(location.search);
       setTextCol(p.get('col') === 'he' || p.get('lang') === 'he' ? 'he' : 'en', false); }
     fetch('./ai_analysis_index.json', {cache: 'no-cache'}).then(response => {
@@ -547,7 +551,7 @@
         `The B4→E4 close occurs in <b>${proseB4.length} of ${proseVerses.length}</b> prose verses${proseB4.length ? ` (${proseB4Refs})` : ''} and in <b>${poetryB4.length} of ${poetryVerses.length}</b> poetry verses. ` +
         `In the Psalms, a verse ending on the word “selah” closes B4→E4 in <b>${selah.filter(v => v.cad === 'B4').length} of ${selah.length}</b> verses, and a verse ending on “his kindness” in <b>${kind.filter(v => v.cad === 'B4').length} of ${kind.length}</b>. ` +
         `Use the filters above to check any such claim against the verses themselves — that is the point of this page. ` +
-        `The fuller account, with the laws being derived, is on the <a href="ai_analysis_findings.html">Findings and laws</a> subpage.`;
+        `The fuller account, with the laws being derived, is on the <a class="findings-link" href="ai_analysis_findings.html">Findings and laws</a> subpage.`;
       const byBook = {};
       (data.meta.mismatches || []).forEach(m => {
         const name = m.book.charAt(0) + m.book.slice(1).toLowerCase();
