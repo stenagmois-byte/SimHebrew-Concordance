@@ -286,7 +286,9 @@
     let F = null, loadFailed = false;
     const fmt = n => n.toLocaleString(lang === 'fr' ? 'fr-CA' : lang === 'he' ? 'he-IL' : 'en-CA');
     const verseLinks = list => list.map(x =>
-      '<a href="ai_analysis.html?search=' + encodeURIComponent(x.ref) + '">' + x.ref + '</a>' +
+      '<a href="ai_analysis_proto.html?search=' + encodeURIComponent(x.ref) +
+      (lang === 'he' ? '&col=he&lang=he' : lang === 'fr' ? '&lang=fr' : '') +
+      '">' + x.ref + '</a>' +
       (x.audio ? ' <a href="' + x.audio + '" title="' + STRINGS[lang].hear + x.ref + '">♪</a>' : '')
     ).join(', ') + '.';
     function render() {
@@ -302,6 +304,7 @@
        'exceptionsP','findingsH','findingsIntro','b4H','b4linkPr','b4linkPo','a4H','a4link',
        'e4H','e4link','openH','openLinkPo','openLinkPr','oleH','olelink','lawsH','lawsIntro',
        'law1H','law2H','law3H','ps145'].forEach(k => { el('s-' + k).innerHTML = t[k]; });
+      // column, French findings carry ?lang=fr.
       if (loadFailed) {
         ['method-coverage','f-b4','f-a4','f-e4','f-open','f-ole','law1','law2','law3']
           .forEach(id => { el(id).textContent = t.loadError; });
