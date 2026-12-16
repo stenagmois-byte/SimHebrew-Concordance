@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="qstyles.css">
   <script src="./menu.js" defer></script>
-  <title>AI Analysis — Words and Music</title>
+  <title>AI Analysis — Words and Music (prototype: Hebrew column)</title>
+  <!-- PROTOTYPE 2026-12-16: English glosses / Hebrew column toggle (?col=he or ?lang=he). Domains and roots stay English, per Bob's ruling. -->
   <style>
     .analysis-page { max-width: 1180px; margin: 0 auto; padding: 0 18px 40px; }
     .analysis-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:18px 0 10px; padding:14px; background:#fffcf4; border:1px solid #ddd; }
@@ -50,6 +51,11 @@
     <p>What the joined data shows so far, and the abstracted laws being gradually derived, each with its counts and a link back to the verses. Some of these may already be known in the Hebrew tradition; they were discovered here through Suzanne Haïk-Vantoura's deciphering key.</p>
     </details>
     <div class="findings" id="findings">Loading…</div>
+    <div class="lang-toggle" role="group" aria-label="Text column" style="display:flex;gap:8px;margin:14px 0 0;font-family:sans-serif;">
+      <button type="button" data-col="en">English glosses</button>
+      <button type="button" data-col="he">עברית — Hebrew</button>
+    </div>
+    <style>.lang-toggle button{padding:5px 14px;border:1px solid #800000;background:white;color:#800000;border-radius:3px;cursor:pointer;font-size:.95rem}.lang-toggle button[aria-pressed="true"]{background:#800000;color:white}.heb-col{direction:rtl;text-align:right;font:1.25rem/1.7 'Times New Roman',serif}</style>
     <div class="analysis-filters">
       <label>Book<select id="book"><option value="">All books</option></select></label>
       <label>Genre<select id="genre"><option value="all">All</option><option value="prose">Prose</option><option value="poetry">Poetry</option></select></label>
@@ -104,7 +110,7 @@
       <span id="summary" aria-live="polite">Loading analysis index…</span>
     </div>
     <table class="analysis-table">
-      <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>Phrases</th><th>First root · domain</th><th>Final root · domain</th><th>English (word glosses in order)</th><th>Listen</th></tr></thead>
+      <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>Phrases</th><th>First root · domain</th><th>Final root · domain</th><th id="text-col-head">English (word glosses in Hebrew order)</th><th>Listen</th></tr></thead>
       <tbody id="results"><tr><td colspan="9" class="empty">Loading index…</td></tr></tbody>
     </table>
     <div class="pagination"><button id="previous">Previous</button><span id="page-label"></span><button id="next">Next</button></div>
@@ -118,6 +124,25 @@
     // an answer rather than a question). The ‡ mark is there to be
     // discovered; ?two-atnahs=1 remains for those who know.
     let twoAtnahsOnly = false;
+    // Prototype: text column language. ?col=he or ?lang=he shows the
+    // Hebrew words (index field heb, HTML entities) in place of the
+    // English glosses. Domains and roots stay English.
+    let textCol = 'en';
+    function setTextCol(col, pushUrl) {
+      textCol = col === 'he' ? 'he' : 'en';
+      document.querySelectorAll('.lang-toggle button').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.col === textCol)));
+      const head = document.getElementById('text-col-head');
+      if (head) head.textContent = textCol === 'he'
+        ? 'עברית (Hebrew)' : 'English (word glosses in Hebrew order)';
+      if (pushUrl) {
+        const u = new URL(location.href);
+        if (textCol === 'he') u.searchParams.set('col', 'he');
+        else u.searchParams.delete('col');
+        history.replaceState(null, '', u);
+      }
+      if (typeof indexData !== 'undefined' && indexData) render();
+    }
     let bookGenres = {};
     const cadenceLabel = c => c === 'E' ? 'E4 only (whole verse)' : `${c} → E4`;
     const el = id => document.getElementById(id);
@@ -424,7 +449,24 @@
         lw.innerHTML = `<b>${escapeHtml(v.lw[1])}</b><br><span class="gloss">${escapeHtml(v.lw[2])}</span>`;
         row.append(lw);
         const eng = document.createElement('td');
-        if (highlight && highlight.size && v.gloss) {
+        if (textCol === 'he' && v.heb) {
+          // Hebrew words in place of English glosses; segment
+          // highlighting lights the Hebrew words of the phrase.
+          eng.className = 'heb-col';
+          eng.dir = 'rtl';
+          const litWords = new Set();
+          if (highlight && highlight.size)
+            segmentParts(v).forEach((s, i) => {
+              if (highlight.has(i))
+                for (let k = s.words[0]; k <= s.words[1]; k++) litWords.add(k);
+            });
+          // heb entries are HTML numeric entities from the chapters
+          // files; render only entity/space/dash content as HTML.
+          eng.innerHTML = v.heb.map((h, i) => {
+            const safe = /^[&#0-9;\s\-]+$/.test(h) ? h : escapeHtml(h);
+            return litWords.has(i + 1) ? `<mark>${safe}</mark>` : safe;
+          }).join(' ');
+        } else if (highlight && highlight.size && v.gloss) {
           // Light the English words of the chosen phrase too: the
           // glosses are in Hebrew sequence, so the segment's word
           // span picks them out (Bob, 2026-12-11).
@@ -454,6 +496,10 @@
       document.getElementById('next').disabled = currentPage >= totalPages - 1;
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    document.querySelectorAll('.lang-toggle button').forEach(b =>
+      b.addEventListener('click', () => setTextCol(b.dataset.col, true)));
+    { const p = new URLSearchParams(location.search);
+      setTextCol(p.get('col') === 'he' || p.get('lang') === 'he' ? 'he' : 'en', false); }
     fetch('./ai_analysis_index.json', {cache: 'no-cache'}).then(response => {
       if (!response.ok) throw new Error('Could not load the analysis index.');
       return response.json();

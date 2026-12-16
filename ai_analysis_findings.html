@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- PROTOTYPE 2026-12-16: language toggle EN / FR / HE.
+     French and Hebrew are DRAFT translations for Bob's correction;
+     the Hebrew especially needs a Hebrew reader. English text is the
+     approved findings wording, unchanged. Counts computed live. -->
 <html lang="en-CA">
 <head>
   <meta charset="UTF-8">
@@ -12,89 +16,207 @@
     .law { background:#fffcf4; border:1px solid #ddd; border-left:4px solid #800000; padding:12px 16px; margin:14px 0; }
     .law h3 { margin:0 0 6px; font-size:1.05rem; }
     .law p { margin:6px 0; }
-    .count { font-weight:bold; color:#800000; }
+    .count { font-weight:bold; color:#800000; unicode-bidi:isolate; }
     .status { color:#555; font-size:.9rem; }
     .method-note { color:#555; font-size:.94rem; }
     .verse-list { font-size:.94rem; line-height:1.7; }
+    .verse-list a { unicode-bidi:isolate; }
     audio { width: 220px; vertical-align: middle; }
     table.findings-table { border-collapse: collapse; margin: 8px 0; }
     table.findings-table th, table.findings-table td { border: 1px solid #ddd; padding: 4px 10px; text-align: left; }
     table.findings-table th { background: #f6f6f0; }
+    .lang-toggle { display:flex; gap:8px; margin:14px 0 4px; font-family:sans-serif; }
+    .lang-toggle button { padding:5px 14px; border:1px solid #800000; background:white; color:#800000; border-radius:3px; cursor:pointer; font-size:.95rem; }
+    .lang-toggle button[aria-pressed="true"] { background:#800000; color:white; }
+    [dir="rtl"] .law { border-left:1px solid #ddd; border-right:4px solid #800000; }
+    [dir="rtl"] table.findings-table th, [dir="rtl"] table.findings-table td { text-align:right; }
+    .hebrew-text { font-size:1.08rem; line-height:1.75; }
   </style>
 </head>
 <body>
-  <main class="findings-page">
-    <h1>AI Analysis — Method, Findings and Laws</h1>
-    <p class="subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;">Words and Music</p>
-    <p>What the joined word-and-music data shows, and how to check it. Every count on this page is computed in your browser from the same index behind the <a href="ai_analysis.html">AI Analysis</a> page, so the numbers cannot go stale. Counts first; the reading of a pattern is left to the reader.</p>
-
-    <h2>Method</h2>
-    <p id="method-coverage">Loading…</p>
-    <p>The music is read through Suzanne Haïk-Vantoura's deciphering key: the signs below the text give the melody, the signs above give the ornaments. A verse's contour is its pitch tokens with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — for example [ E4 G♯4 A4 G♯4 E4 ].</p>
-    <p>Three cadences frame a verse. The <b>atnah</b> rests on the subdominant, A4 — the caesura where the singer rests and hearers ponder. In poetry the <b>ole-veyored</b> cadence rests more briefly on the supertonic, F♯4, and always comes before the atnah when both occur. The <b>silluq</b> closes every verse on the tonic, E4. Only the verse-end silluq is a cadence; E4 notes inside a verse are part of the phrase. Zaqef-qatan is breathing, not a cadence: it shows how the Masoretes divided the text, but it does not cut the harmonic phrase.</p>
-    <p>Between the cadences lie the <b>intercadence segments</b>, named by scale degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence. A verse's shape is its segments in order — 1-1, 1-4-1, and in poetry 1-2-1 and 1-2-4-1. <b>1-1 has two senses.</b> As a whole verse it means no subdominant and, in poetry, no ole-veyored. Inside a larger verse, a 1-1 return is the monotonic [ E4 ] segment: after a cadence the voice comes straight back to the tonic and stays there to the verse end, as in Genesis 1:3, “and there was light”.</p>
+  <main class="findings-page" id="page">
+    <div class="lang-toggle" role="group" aria-label="Language / Langue / שפה">
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="he">עברית</button>
+    </div>
+    <h1 id="s-title"></h1>
+    <p class="subtitle" id="s-subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;"></p>
+    <p id="s-intro"></p>
+    <h2 id="s-methodH"></h2>
+    <p id="method-coverage"></p>
+    <p id="s-keyP"></p>
+    <p id="s-cadencesP"></p>
+    <p id="s-segmentsP"></p>
     <div id="method-shapes"></div>
-    <p>The semantic domains are one translator's filing of the words, grouped under seven top-level domains. Covenant is deliberately filed under CULTURE, so as not to assume the religious framework in advance; its reality is named ENGAGEMENT. Don't look directly at covenant — you might miss it.</p>
-    <p>Exceptions are left discoverable rather than labelled. Where a verse does something rare, the filters on the <a href="ai_analysis.html">AI Analysis</a> page will find it; this page does not answer the reader's question in advance.</p>
-
-    <h2>Findings</h2>
-    <p class="status">Findings are counted observations. They may differ from book to book, and where they differ, the difference may reveal something about authorship.</p>
-
-    <div class="law">
-      <h3>The B4→E4 close in prose belongs to the Ten Words</h3>
-      <p id="f-b4">Loading…</p>
-      <p class="verse-list" id="f-b4-list"></p>
-      <p><a href="ai_analysis.html?genre=prose&amp;cadence=B4">Prose verses closing B4→E4 →</a> &nbsp;·&nbsp; <a href="ai_analysis.html?genre=poetry&amp;cadence=B4">Poetry verses closing B4→E4 →</a></p>
-    </div>
-
-    <div class="law">
-      <h3>The A4→E4 close in prose is rare and clustered</h3>
-      <p id="f-a4">Loading…</p>
-      <p class="verse-list" id="f-a4-list"></p>
-      <p><a href="ai_analysis.html?genre=prose&amp;cadence=A4">Prose verses closing A4→E4 →</a></p>
-    </div>
-
-    <div class="law">
-      <h3>The monotonic [ E4 ] return — the 1-1 closing phrase</h3>
-      <p id="f-e4">Loading…</p>
-      <p class="verse-list" id="f-e4-list"></p>
-      <p><a href="ai_analysis.html?segment=1-1&amp;seg-contour=E4">Verses with an E4-only closing phrase →</a> &nbsp;·&nbsp; Genesis 1:3: <audio src="musicscores/audio/GENESIS/Genesis_1_3.mp3" controls preload="none"></audio></p>
-    </div>
-
-    <div class="law">
-      <h3>Poetry never opens on d</h3>
-      <p id="f-open">Loading…</p>
-      <p><a href="ai_analysis.html?genre=poetry">Poetry verses →</a> &nbsp;·&nbsp; <a href="ai_analysis.html?genre=prose&amp;first-note=d">Prose verses opening on d →</a></p>
-    </div>
-
-    <div class="law">
-      <h3>Ole is followed by F♯4 within two syllables</h3>
-      <p id="f-ole">Loading…</p>
-      <p><a href="ai_analysis.html?genre=poetry&amp;segment=1-2">Verses with an ole-veyored segment →</a></p>
-    </div>
-
-    <h2>Laws</h2>
-    <p class="status">Laws are what never happens. Law is too misread a word in our time, so only three are kept here, each checked live against the whole index. A counterexample would remove or narrow one, as the Ten Words narrowed the old claim about B4→E4 in prose into the finding above.</p>
-
-    <div class="law">
-      <h3>Every verse ends on the tonic</h3>
-      <p id="law1">Loading…</p>
-    </div>
-
-    <div class="law">
-      <h3>Prose never steps F4→A4</h3>
-      <p id="law2">Loading…</p>
-    </div>
-
-    <div class="law">
-      <h3>Ole occurs only in poetry</h3>
-      <p id="law3">Loading…</p>
-    </div>
-
-    <p class="method-note">Psalm 145:13 is one verse in two halves — mem and the restored nun verse, two 1-4-1 phrases in a single numbered verse. Verse counts treat it as one; phrase work must split it. <audio src="musicscores/audio/PSALMS/Psalms_145_13.mp3" controls preload="none"></audio></p>
+    <p id="s-domainsP"></p>
+    <p id="s-exceptionsP"></p>
+    <h2 id="s-findingsH"></h2>
+    <p class="status" id="s-findingsIntro"></p>
+    <div class="law"><h3 id="s-b4H"></h3><p id="f-b4"></p><p class="verse-list" id="f-b4-list"></p>
+      <p><a href="ai_analysis.html?genre=prose&amp;cadence=B4" id="s-b4linkPr"></a> &nbsp;·&nbsp; <a href="ai_analysis.html?genre=poetry&amp;cadence=B4" id="s-b4linkPo"></a></p></div>
+    <div class="law"><h3 id="s-a4H"></h3><p id="f-a4"></p><p class="verse-list" id="f-a4-list"></p>
+      <p><a href="ai_analysis.html?genre=prose&amp;cadence=A4" id="s-a4link"></a></p></div>
+    <div class="law"><h3 id="s-e4H"></h3><p id="f-e4"></p><p class="verse-list" id="f-e4-list"></p>
+      <p><a href="ai_analysis.html?segment=1-1&amp;seg-contour=E4" id="s-e4link"></a> &nbsp;·&nbsp; Genesis 1:3: <audio src="musicscores/audio/GENESIS/Genesis_1_3.mp3" controls preload="none"></audio></p></div>
+    <div class="law"><h3 id="s-openH"></h3><p id="f-open"></p>
+      <p><a href="ai_analysis.html?genre=poetry" id="s-openLinkPo"></a> &nbsp;·&nbsp; <a href="ai_analysis.html?genre=prose&amp;first-note=d" id="s-openLinkPr"></a></p></div>
+    <div class="law"><h3 id="s-oleH"></h3><p id="f-ole"></p>
+      <p><a href="ai_analysis.html?genre=poetry&amp;segment=1-2" id="s-olelink"></a></p></div>
+    <h2 id="s-lawsH"></h2>
+    <p class="status" id="s-lawsIntro"></p>
+    <div class="law"><h3 id="s-law1H"></h3><p id="law1"></p></div>
+    <div class="law"><h3 id="s-law2H"></h3><p id="law2"></p></div>
+    <div class="law"><h3 id="s-law3H"></h3><p id="law3"></p></div>
+    <p class="method-note"><span id="s-ps145"></span> <audio src="musicscores/audio/PSALMS/Psalms_145_13.mp3" controls preload="none"></audio></p>
   </main>
-
 <script>
+  const STRINGS = {
+  "en": {
+    "title": "AI Analysis — Method, Findings and Laws",
+    "subtitle": "Words and Music",
+    "intro": "What the joined word-and-music data shows, and how to check it. Every count on this page is computed in your browser from the same index behind the <a href=\"ai_analysis.html\">AI Analysis</a> page, so the numbers cannot go stale. Counts first; the reading of a pattern is left to the reader.",
+    "methodH": "Method",
+    "coverage": "The words are joined to the music verse by verse: <span class=\"count\">{total} verses</span> in {books} books — {prose} prose and {poetry} poetry. Each verse carries its Hebrew words with roots, English glosses and semantic domains, against the contour of the music.",
+    "keyP": "The music is read through Suzanne Haïk-Vantoura's deciphering key: the signs below the text give the melody, the signs above give the ornaments. A verse's contour is its pitch tokens with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — for example [ E4 G♯4 A4 G♯4 E4 ].",
+    "cadencesP": "Three cadences frame a verse. The <b>atnah</b> rests on the subdominant, A4 — the caesura where the singer rests and hearers ponder. In poetry the <b>ole-veyored</b> cadence rests more briefly on the supertonic, F♯4, and always comes before the atnah when both occur. The <b>silluq</b> closes every verse on the tonic, E4. Only the verse-end silluq is a cadence; E4 notes inside a verse are part of the phrase. Zaqef-qatan is breathing, not a cadence: it shows how the Masoretes divided the text, but it does not cut the harmonic phrase.",
+    "segmentsP": "Between the cadences lie the <b>intercadence segments</b>, named by scale degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence. A verse's shape is its segments in order — 1-1, 1-4-1, and in poetry 1-2-1 and 1-2-4-1. <b>1-1 has two senses.</b> As a whole verse it means no subdominant and, in poetry, no ole-veyored. Inside a larger verse, a 1-1 return is the monotonic [ E4 ] segment: after a cadence the voice comes straight back to the tonic and stays there to the verse end, as in Genesis 1:3, “and there was light”.",
+    "domainsP": "The semantic domains are one translator's filing of the words, grouped under seven top-level domains. Covenant is deliberately filed under CULTURE, so as not to assume the religious framework in advance; its reality is named ENGAGEMENT. Don't look directly at covenant — you might miss it.",
+    "exceptionsP": "Exceptions are left discoverable rather than labelled. Where a verse does something rare, the filters on the <a href=\"ai_analysis.html\">AI Analysis</a> page will find it; this page does not answer the reader's question in advance.",
+    "tShape": "Phrase shape",
+    "tVerses": "Verses",
+    "tSegment": "Intercadence segment",
+    "tContaining": "Verses containing it",
+    "findingsH": "Findings",
+    "findingsIntro": "Findings are counted observations. They may differ from book to book, and where they differ, the difference may reveal something about authorship.",
+    "b4H": "The B4→E4 close in prose belongs to the Ten Words",
+    "b4P": "The dominant-to-tonic close is common in poetry — <span class=\"count\">{poetryB4} of {poetry} poetry verses</span> — and in prose it occurs <span class=\"count\">{proseB4n} times in {prose} verses</span>, every one of them in the Ten Words, in Exodus 20 and Deuteronomy 5. What once stood as a law, “prose never closes B4→E4”, is now this finding.",
+    "b4linkPr": "Prose verses closing B4→E4 →",
+    "b4linkPo": "Poetry verses closing B4→E4 →",
+    "versesLabel": "The verses: ",
+    "a4H": "The A4→E4 close in prose is rare and clustered",
+    "a4P": "Only <span class=\"count\">{proseA4n} of {prose} prose verses</span> close from the subdominant straight to the tonic, A4→E4, against {poetryA4} in poetry. They are clustered, not spread evenly: {cluster}. Creation days and the genealogy of Genesis 5 are the largest clusters; whether these verses form a class of their own is a question for further work, not a conclusion.",
+    "a4link": "Prose verses closing A4→E4 →",
+    "e4H": "The monotonic [ E4 ] return — the 1-1 closing phrase",
+    "e4P": "After the atnah, a verse sometimes returns to the tonic and stays there: the whole closing phrase is the single note [ E4 ]. This monotonic return, the 1-1 closing phrase inside a larger verse, occurs in <span class=\"count\">{returns} verses</span> — {returnsProse} in prose and {returnsPoetry} in poetry. After the ole-veyored cadence it never occurs: <span class=\"count\">{returnsAfterOle} verses</span>. The supertonic rest always restates its note or moves on; the subdominant rest can fall silent onto the tonic.",
+    "e4link": "Verses with an E4-only closing phrase →",
+    "openH": "Poetry never opens on d",
+    "openP": "No poetry verse opens on D4, the subtonic: <span class=\"count\">{poetryOpenD4} of {poetry} poetry verses</span>. Prose opens there {proseOpenD4} times. The two accent systems begin differently, before any cadence is reached.",
+    "openLinkPo": "Poetry verses →",
+    "openLinkPr": "Prose verses opening on d →",
+    "oleH": "Ole is followed by F♯4 within two syllables",
+    "oleP": "The ole ornament is answered by F♯4. Counted at syllable level in the score data (Psalms, Proverbs and Job, December 2026), F♯4 follows within two syllables in <span class=\"count\">406 of 406</span> ole verses; where it is not the next syllable, the intervening syllable repeats the ole pitch and F♯4 arrives one syllable late. The index confirms the same {oleVerses} ole verses; the syllable count itself is a dated finding from the scores, since the contour collapses repeats.",
+    "olelink": "Verses with an ole-veyored segment →",
+    "lawsH": "Laws",
+    "lawsIntro": "Laws are what never happens. Law is too misread a word in our time, so only three are kept here, each checked live against the whole index. A counterexample would remove or narrow one, as the Ten Words narrowed the old claim about B4→E4 in prose into the finding above.",
+    "law1H": "Every verse ends on the tonic",
+    "law1P": "Silluq is on E4 at every verse end: <span class=\"count\">{endsE4} of {total} verses</span> checked.",
+    "law2H": "Prose never steps F4→A4",
+    "law2P": "The step from supertonic to subdominant never occurs in prose: <span class=\"count\">{proseF4A4} of {prose} prose verses</span> contain F4→A4 in the contour. In poetry the corresponding step, F♯4→A4, occurs in {poetryFSharpA4} verses.",
+    "law3H": "Ole occurs only in poetry",
+    "law3P": "Ole, the ornament above the text that begins the ole-veyored cadence, never occurs in prose: <span class=\"count\">{oleProse} in {prose} prose verses</span>, against <span class=\"count\">{olePoetry} in poetry</span>.",
+    "ps145": "Psalm 145:13 is one verse in two halves — mem and the restored nun verse, two 1-4-1 phrases in a single numbered verse. Verse counts treat it as one; phrase work must split it.",
+    "loading": "Loading…",
+    "hear": "Hear ",
+    "loadError": "Could not load ai_analysis_index.json — serve the site over HTTP (python -m http.server) rather than opening the file directly."
+  },
+  "fr": {
+    "title": "Analyse assistée — méthode, constats et lois",
+    "subtitle": "Les mots et la musique",
+    "intro": "Ce que montrent les mots joints à la musique, et comment le vérifier. Chaque nombre sur cette page est calculé dans votre navigateur à partir du même index que la page <a href=\"ai_analysis.html\">AI Analysis</a> ; les chiffres ne peuvent donc pas vieillir. Les comptes d'abord ; la lecture d'un motif est laissée au lecteur.",
+    "methodH": "Méthode",
+    "coverage": "Les mots sont joints à la musique verset par verset : <span class=\"count\">{total} versets</span> en {books} livres — {prose} en prose et {poetry} en poésie. Chaque verset porte ses mots hébreux avec leurs racines, leurs gloses anglaises et leurs domaines sémantiques, en regard du contour de la musique.",
+    "keyP": "La musique se lit par la clé de déchiffrement de Suzanne Haïk-Vantoura : les signes sous le texte donnent la mélodie, les signes au-dessus donnent les ornements. Le contour d'un verset est la suite de ses notes, répétitions réduites — C4, D4, E4, F4 et F♯4, G4 et G♯4, A4, B4, C5 — par exemple [ E4 G♯4 A4 G♯4 E4 ].",
+    "cadencesP": "Trois cadences encadrent le verset. L'<b>atnah</b> repose sur la sous-dominante, A4 — la césure où le chanteur se repose et où les auditeurs méditent. En poésie, la cadence <b>ole-veyored</b> repose plus brièvement sur la sus-tonique, F♯4, et vient toujours avant l'atnah quand les deux paraissent. Le <b>silluq</b> ferme chaque verset sur la tonique, E4. Seul le silluq de fin de verset est une cadence ; les E4 à l'intérieur d'un verset font partie de la phrase. Le zaqef-qatan est une respiration, non une cadence : il montre comment les massorètes ont divisé le texte, mais il ne coupe pas la phrase harmonique.",
+    "segmentsP": "Entre les cadences se trouvent les <b>segments intercadence</b>, nommés par degrés de la gamme : 1-4 vers la sous-dominante, 4-1 retour à la tonique, et en poésie 1-2, 2-4 et 2-1 par la cadence ole-veyored. La forme d'un verset est la suite de ses segments — 1-1, 1-4-1, et en poésie 1-2-1 et 1-2-4-1. <b>1-1 a deux sens.</b> Comme verset entier, il signifie : pas de sous-dominante et, en poésie, pas d'ole-veyored. À l'intérieur d'un verset plus grand, un retour 1-1 est le segment monotone [ E4 ] : après une cadence, la voix revient droit à la tonique et y reste jusqu'à la fin du verset, comme en Genèse 1,3 : « et la lumière fut ».",
+    "domainsP": "Les domaines sémantiques sont le classement des mots par un traducteur, groupés sous sept domaines supérieurs. L'alliance (covenant) est délibérément classée sous CULTURE, pour ne pas supposer d'avance le cadre religieux ; sa réalité se nomme ENGAGEMENT. Ne regardez pas directement l'alliance — vous pourriez la manquer.",
+    "exceptionsP": "Les exceptions sont laissées à découvrir plutôt qu'étiquetées. Quand un verset fait quelque chose de rare, les filtres de la page <a href=\"ai_analysis.html\">AI Analysis</a> le trouveront ; cette page ne répond pas d'avance à la question du lecteur.",
+    "tShape": "Forme de la phrase",
+    "tVerses": "Versets",
+    "tSegment": "Segment intercadence",
+    "tContaining": "Versets qui le contiennent",
+    "findingsH": "Constats",
+    "findingsIntro": "Les constats sont des observations comptées. Ils peuvent différer d'un livre à l'autre, et là où ils diffèrent, la différence peut révéler quelque chose sur la paternité du texte.",
+    "b4H": "La clôture B4→E4 en prose appartient aux Dix Paroles",
+    "b4P": "La clôture de la dominante à la tonique est fréquente en poésie — <span class=\"count\">{poetryB4} versets de poésie sur {poetry}</span> — et en prose elle paraît <span class=\"count\">{proseB4n} fois en {prose} versets</span>, chaque fois dans les Dix Paroles, en Exode 20 et Deutéronome 5. Ce qui fut une loi, « la prose ne clôt jamais B4→E4 », est maintenant ce constat.",
+    "b4linkPr": "Versets de prose clos B4→E4 →",
+    "b4linkPo": "Versets de poésie clos B4→E4 →",
+    "versesLabel": "Les versets : ",
+    "a4H": "La clôture A4→E4 en prose est rare et groupée",
+    "a4P": "Seuls <span class=\"count\">{proseA4n} versets de prose sur {prose}</span> closent de la sous-dominante droit à la tonique, A4→E4, contre {poetryA4} en poésie. Ils sont groupés, non répandus également : {cluster}. Les jours de la création et la généalogie de Genèse 5 sont les plus grands groupes ; savoir si ces versets forment une classe à part est une question pour la suite du travail, non une conclusion.",
+    "a4link": "Versets de prose clos A4→E4 →",
+    "e4H": "Le retour monotone [ E4 ] — la phrase de clôture 1-1",
+    "e4P": "Après l'atnah, un verset revient parfois à la tonique et y reste : toute la phrase de clôture est la seule note [ E4 ]. Ce retour monotone, la phrase de clôture 1-1 à l'intérieur d'un verset plus grand, paraît en <span class=\"count\">{returns} versets</span> — {returnsProse} en prose et {returnsPoetry} en poésie. Après la cadence ole-veyored, il ne paraît jamais : <span class=\"count\">{returnsAfterOle} verset</span>. Le repos sur la sus-tonique répète toujours sa note ou avance ; le repos sur la sous-dominante peut tomber en silence sur la tonique.",
+    "e4link": "Versets avec une phrase de clôture E4 seule →",
+    "openH": "La poésie ne commence jamais sur d",
+    "openP": "Aucun verset de poésie ne commence sur D4, la sous-tonique : <span class=\"count\">{poetryOpenD4} versets de poésie sur {poetry}</span>. La prose y commence {proseOpenD4} fois. Les deux systèmes d'accents commencent différemment, avant toute cadence.",
+    "openLinkPo": "Versets de poésie →",
+    "openLinkPr": "Versets de prose commençant sur d →",
+    "oleH": "Ole est suivi de F♯4 en deux syllabes",
+    "oleP": "L'ornement ole reçoit sa réponse en F♯4. Compté syllabe par syllabe dans les données des partitions (Psaumes, Proverbes et Job, décembre 2026), F♯4 suit en deux syllabes dans <span class=\"count\">406 versets ole sur 406</span> ; quand ce n'est pas la syllabe suivante, la syllabe intermédiaire répète la hauteur de l'ole et F♯4 arrive une syllabe plus tard. L'index confirme les mêmes {oleVerses} versets ole ; le compte syllabique lui-même est un constat daté, tiré des partitions, puisque le contour réduit les répétitions.",
+    "olelink": "Versets avec un segment ole-veyored →",
+    "lawsH": "Lois",
+    "lawsIntro": "Les lois sont ce qui n'arrive jamais. Le mot « loi » est trop mal lu en notre temps ; on n'en garde donc que trois ici, chacune vérifiée en direct contre tout l'index. Un contre-exemple en retirerait ou en rétrécirait une, comme les Dix Paroles ont rétréci l'ancienne affirmation sur B4→E4 en prose en le constat ci-dessus.",
+    "law1H": "Chaque verset finit sur la tonique",
+    "law1P": "Le silluq est sur E4 à chaque fin de verset : <span class=\"count\">{endsE4} versets vérifiés sur {total}</span>.",
+    "law2H": "La prose ne fait jamais le pas F4→A4",
+    "law2P": "Le pas de la sus-tonique à la sous-dominante n'arrive jamais en prose : <span class=\"count\">{proseF4A4} versets de prose sur {prose}</span> contiennent F4→A4 dans le contour. En poésie, le pas correspondant, F♯4→A4, paraît en {poetryFSharpA4} versets.",
+    "law3H": "Ole ne paraît qu'en poésie",
+    "law3P": "Ole, l'ornement au-dessus du texte qui commence la cadence ole-veyored, ne paraît jamais en prose : <span class=\"count\">{oleProse} en {prose} versets de prose</span>, contre <span class=\"count\">{olePoetry} en poésie</span>.",
+    "ps145": "Le Psaume 145,13 est un verset en deux moitiés — mem et le verset nun restauré, deux phrases 1-4-1 en un seul verset numéroté. Les comptes de versets le traitent comme un ; le travail sur les phrases doit le diviser.",
+    "loading": "Chargement…",
+    "hear": "Écouter ",
+    "loadError": "Impossible de charger ai_analysis_index.json — servez le site en HTTP (python -m http.server) plutôt que d'ouvrir le fichier directement."
+  },
+  "he": {
+    "title": "ניתוח בעזרת בינה — שיטה, ממצאים וחוקים",
+    "subtitle": "מילים ומוזיקה",
+    "intro": "מה שמראים הנתונים של המילים המחוברות למוזיקה, וכיצד לבדוק זאת. כל מספר בעמוד זה מחושב בדפדפן שלכם מאותו מפתח שמאחורי עמוד ה־<a href=\"ai_analysis.html\">AI Analysis</a>, ולכן המספרים אינם יכולים להתיישן. תחילה הספירה; קריאת התבנית נשארת בידי הקורא.",
+    "methodH": "שיטה",
+    "coverage": "המילים מחוברות למוזיקה פסוק אחר פסוק: <span class=\"count\">{total} פסוקים</span> ב־{books} ספרים — {prose} בפרוזה ו־{poetry} בשירה. כל פסוק נושא את מילותיו העבריות עם שורשיהן, תרגומיהן לאנגלית ותחומי המשמעות שלהן, מול קו המתאר של המוזיקה.",
+    "keyP": "המוזיקה נקראת במפתח הפענוח של סוזאן הייק־ונטורה: הסימנים שמתחת לטקסט נותנים את המנגינה, והסימנים שמעליו נותנים את הקישוטים. קו המתאר של פסוק הוא סימני הצליל שלו כשהחזרות מקובצות — C4, D4, E4, F4 ו־F♯4, G4 ו־G♯4, A4, B4, C5 — למשל [ E4 G♯4 A4 G♯4 E4 ].",
+    "cadencesP": "שלושה סיומים ממסגרים את הפסוק. ה<b>אתנח</b> נח על הדרגה הרביעית, A4 — ההפסקה שבה הזמר נח והשומעים מהרהרים. בשירה סיום ה<b>עולה ויורד</b> נח לזמן קצר יותר על הדרגה השנייה, F♯4, והוא תמיד בא לפני האתנח כששניהם מופיעים. ה<b>סילוק</b> סוגר כל פסוק על הטוניקה, E4. רק הסילוק שבסוף הפסוק הוא סיום; צלילי E4 בתוך הפסוק הם חלק מהמשפט. הזקף הקטן הוא נשימה, לא סיום: הוא מראה כיצד חילקו בעלי המסורה את הטקסט, אך אינו חותך את המשפט ההרמוני.",
+    "segmentsP": "בין הסיומים נמצאים <b>מקטעי הביניים</b>, הנקראים על שם דרגות הסולם: 1-4 לקראת הדרגה הרביעית, 4-1 חזרה אל הטוניקה, ובשירה 1-2, 2-4 ו־2-1 דרך סיום העולה ויורד. צורת הפסוק היא מקטעיו לפי הסדר — 1-1, 1-4-1, ובשירה 1-2-1 ו־1-2-4-1. <b>ל־1-1 שני מובנים.</b> כפסוק שלם פירושו: אין דרגה רביעית, ובשירה אין עולה ויורד. בתוך פסוק גדול יותר, חזרת 1-1 היא המקטע המונוטוני [ E4 ]: אחרי סיום הקול חוזר ישר אל הטוניקה ונשאר שם עד סוף הפסוק, כמו בבראשית א,ג: ״ויהי אור״.",
+    "domainsP": "תחומי המשמעות הם מיון המילים של מתרגם אחד, מקובצים תחת שבעה תחומים עליונים. הברית ממוינת בכוונה תחת CULTURE, כדי לא להניח מראש את המסגרת הדתית; מציאותה נקראת ENGAGEMENT. אל תביטו ישר בברית — אולי תחמיצו אותה.",
+    "exceptionsP": "היוצאים מן הכלל נשארים לגילוי ולא מתויגים. כשפסוק עושה דבר נדיר, המסננים בעמוד ה־<a href=\"ai_analysis.html\">AI Analysis</a> ימצאו אותו; עמוד זה אינו עונה מראש על שאלת הקורא.",
+    "tShape": "צורת המשפט",
+    "tVerses": "פסוקים",
+    "tSegment": "מקטע ביניים",
+    "tContaining": "פסוקים המכילים אותו",
+    "findingsH": "ממצאים",
+    "findingsIntro": "ממצאים הם תצפיות ספורות. הם עשויים להשתנות מספר לספר, והיכן שהם משתנים, ההבדל עשוי לגלות משהו על המחבר.",
+    "b4H": "סגירת B4→E4 בפרוזה שייכת לעשרת הדברים",
+    "b4P": "הסגירה מהדומיננטה אל הטוניקה שכיחה בשירה — <span class=\"count\">{poetryB4} מתוך {poetry} פסוקי שירה</span> — ובפרוזה היא מופיעה <span class=\"count\">{proseB4n} פעמים ב־{prose} פסוקים</span>, כולם בעשרת הדברים, בשמות כ ובדברים ה. מה שעמד פעם כחוק, ״פרוזה לעולם אינה סוגרת B4→E4״, הוא עכשיו הממצא הזה.",
+    "b4linkPr": "פסוקי פרוזה הסוגרים B4→E4 ←",
+    "b4linkPo": "פסוקי שירה הסוגרים B4→E4 ←",
+    "versesLabel": "הפסוקים: ",
+    "a4H": "סגירת A4→E4 בפרוזה נדירה ומקובצת",
+    "a4P": "רק <span class=\"count\">{proseA4n} מתוך {prose} פסוקי פרוזה</span> סוגרים מהדרגה הרביעית ישר אל הטוניקה, A4→E4, לעומת {poetryA4} בשירה. הם מקובצים, לא מפוזרים בשווה: {cluster}. ימי הבריאה והיוחסין של בראשית ה הם הקבוצות הגדולות; האם פסוקים אלה הם קבוצה בפני עצמה — זו שאלה לעבודה נוספת, לא מסקנה.",
+    "a4link": "פסוקי פרוזה הסוגרים A4→E4 ←",
+    "e4H": "החזרה המונוטונית [ E4 ] — משפט הסגירה 1-1",
+    "e4P": "אחרי האתנח, פסוק לפעמים חוזר אל הטוניקה ונשאר שם: כל משפט הסגירה הוא הצליל האחד [ E4 ]. החזרה המונוטונית הזאת, משפט הסגירה 1-1 בתוך פסוק גדול יותר, מופיעה ב־<span class=\"count\">{returns} פסוקים</span> — {returnsProse} בפרוזה ו־{returnsPoetry} בשירה. אחרי סיום העולה ויורד היא לעולם אינה מופיעה: <span class=\"count\">{returnsAfterOle} פסוקים</span>. המנוחה על הדרגה השנייה תמיד חוזרת על צלילה או ממשיכה; המנוחה על הדרגה הרביעית יכולה ליפול בשתיקה אל הטוניקה.",
+    "e4link": "פסוקים עם משפט סגירה E4 בלבד ←",
+    "openH": "שירה לעולם אינה נפתחת על d",
+    "openP": "אין פסוק שירה הנפתח על D4, הדרגה שמתחת לטוניקה: <span class=\"count\">{poetryOpenD4} מתוך {poetry} פסוקי שירה</span>. פרוזה נפתחת שם {proseOpenD4} פעמים. שתי מערכות הטעמים מתחילות אחרת, עוד לפני כל סיום.",
+    "openLinkPo": "פסוקי שירה ←",
+    "openLinkPr": "פסוקי פרוזה הנפתחים על d ←",
+    "oleH": "אחרי עולה בא F♯4 בתוך שתי הברות",
+    "oleP": "קישוט העולה נענה ב־F♯4. בספירה לפי הברות בנתוני התווים (תהלים, משלי ואיוב, דצמבר 2026), F♯4 בא בתוך שתי הברות ב־<span class=\"count\">406 מתוך 406</span> פסוקי עולה; כשהוא אינו ההברה הבאה, ההברה שביניהם חוזרת על צליל העולה ו־F♯4 מגיע הברה אחת מאוחר. המפתח מאשר את אותם {oleVerses} פסוקי עולה; ספירת ההברות עצמה היא ממצא מתוארך מהתווים, שכן קו המתאר מקבץ חזרות.",
+    "olelink": "פסוקים עם מקטע עולה ויורד ←",
+    "lawsH": "חוקים",
+    "lawsIntro": "חוקים הם מה שלעולם אינו קורה. המילה ״חוק״ נקראת שלא כהלכה בזמננו, ולכן נשמרים כאן רק שלושה, כל אחד נבדק חי מול כל המפתח. דוגמה נגדית תסיר אחד מהם או תצמצם אותו, כשם שעשרת הדברים צמצמו את הטענה הישנה על B4→E4 בפרוזה לממצא שלמעלה.",
+    "law1H": "כל פסוק מסתיים על הטוניקה",
+    "law1P": "הסילוק על E4 בסוף כל פסוק: <span class=\"count\">{endsE4} מתוך {total} פסוקים</span> נבדקו.",
+    "law2H": "פרוזה לעולם אינה צועדת F4→A4",
+    "law2P": "הצעד מהדרגה השנייה אל הרביעית לעולם אינו קורה בפרוזה: <span class=\"count\">{proseF4A4} מתוך {prose} פסוקי פרוזה</span> מכילים F4→A4 בקו המתאר. בשירה הצעד המקביל, F♯4→A4, מופיע ב־{poetryFSharpA4} פסוקים.",
+    "law3H": "עולה מופיע רק בשירה",
+    "law3P": "העולה, הקישוט שמעל הטקסט המתחיל את סיום העולה ויורד, לעולם אינו מופיע בפרוזה: <span class=\"count\">{oleProse} ב־{prose} פסוקי פרוזה</span>, לעומת <span class=\"count\">{olePoetry} בשירה</span>.",
+    "ps145": "תהלים קמה,יג הוא פסוק אחד בשני חצאים — מ״ם ופסוק הנו״ן שהושב, שני משפטי 1-4-1 בפסוק ממוספר אחד. ספירת הפסוקים מתייחסת אליו כאחד; עבודת המשפטים חייבת לחלק אותו.",
+    "loading": "טוען…",
+    "hear": "האזינו ",
+    "loadError": "לא ניתן לטעון את ai_analysis_index.json — הגישו את האתר ב־HTTP (python -m http.server) במקום לפתוח את הקובץ ישירות."
+  }
+};
   // Pure computation over the index, kept separate from the page so
   // it can be tested against the real index outside a browser.
   function computeFindings(data) {
@@ -154,97 +276,97 @@
     };
   }
 
+  function fill(tpl, vals) {
+    return tpl.replace(/\{(\w+)\}/g, (m, k) => k in vals ? vals[k] : m);
+  }
   if (typeof document !== 'undefined') {
-    const fmt = n => n.toLocaleString('en-CA');
     const el = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    let lang = ['fr','he'].includes(params.get('lang')) ? params.get('lang') : 'en';
+    let F = null, loadFailed = false;
+    const fmt = n => n.toLocaleString(lang === 'fr' ? 'fr-CA' : lang === 'he' ? 'he-IL' : 'en-CA');
     const verseLinks = list => list.map(x =>
       '<a href="ai_analysis.html?search=' + encodeURIComponent(x.ref) + '">' + x.ref + '</a>' +
-      (x.audio ? ' <a href="' + x.audio + '" title="Hear ' + x.ref + '">♪</a>' : '')
+      (x.audio ? ' <a href="' + x.audio + '" title="' + STRINGS[lang].hear + x.ref + '">♪</a>' : '')
     ).join(', ') + '.';
-
+    function render() {
+      const t = STRINGS[lang];
+      document.documentElement.lang = lang === 'en' ? 'en-CA' : lang;
+      document.title = t.title;
+      const page = el('page');
+      page.dir = lang === 'he' ? 'rtl' : 'ltr';
+      page.classList.toggle('hebrew-text', lang === 'he');
+      document.querySelectorAll('.lang-toggle button').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      ['title','subtitle','intro','methodH','keyP','cadencesP','segmentsP','domainsP',
+       'exceptionsP','findingsH','findingsIntro','b4H','b4linkPr','b4linkPo','a4H','a4link',
+       'e4H','e4link','openH','openLinkPo','openLinkPr','oleH','olelink','lawsH','lawsIntro',
+       'law1H','law2H','law3H','ps145'].forEach(k => { el('s-' + k).innerHTML = t[k]; });
+      if (loadFailed) {
+        ['method-coverage','f-b4','f-a4','f-e4','f-open','f-ole','law1','law2','law3']
+          .forEach(id => { el(id).textContent = t.loadError; });
+        return;
+      }
+      if (!F) {
+        ['method-coverage','f-b4','f-a4','f-e4','f-open','f-ole','law1','law2','law3']
+          .forEach(id => { el(id).textContent = t.loading; });
+        return;
+      }
+      const f = F;
+      const cluster = Object.entries(f.proseA4ByBookChapter)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([k, n]) => '<bdi>' + k + '</bdi>: ' + fmt(n)).join(', ');
+      const vals = {
+        total: fmt(f.total), books: fmt(f.bookCount), prose: fmt(f.prose), poetry: fmt(f.poetry),
+        poetryB4: fmt(f.poetryB4), proseB4n: fmt(f.proseB4.length),
+        proseA4n: fmt(f.proseA4.length), poetryA4: fmt(f.poetryA4), cluster,
+        returns: fmt(f.returns.length), returnsProse: fmt(f.returnsProse),
+        returnsPoetry: fmt(f.returnsPoetry), returnsAfterOle: fmt(f.returnsAfterOle),
+        poetryOpenD4: fmt(f.poetryOpenD4), proseOpenD4: fmt(f.proseOpenD4),
+        oleVerses: fmt(f.oleVerses), endsE4: fmt(f.endsE4),
+        proseF4A4: fmt(f.proseF4A4), poetryFSharpA4: fmt(f.poetryFSharpA4),
+        oleProse: fmt(f.oleProse), olePoetry: fmt(f.olePoetry)
+      };
+      el('method-coverage').innerHTML = fill(t.coverage, vals);
+      const shapeOrder = ['1-1','1-4-1','1-2-1','1-2-4-1'];
+      const segOrder = ['1-4','4-1','1-1','1-2','2-4','2-1'];
+      el('method-shapes').innerHTML =
+        '<table class="findings-table"><tr><th>' + t.tShape + '</th><th>' + t.tVerses +
+        '</th><th>' + t.tSegment + '</th><th>' + t.tContaining + '</th></tr>' +
+        shapeOrder.map((s, i) => '<tr><td>' + s + '</td><td>' + fmt(f.shapes[s] || 0) +
+          '</td><td>' + (segOrder[i] || '') + '</td><td>' +
+          (segOrder[i] ? fmt(f.segments[segOrder[i]] || 0) : '') + '</td></tr>').join('') +
+        segOrder.slice(4).map(s => '<tr><td></td><td></td><td>' + s + '</td><td>' +
+          fmt(f.segments[s] || 0) + '</td></tr>').join('') + '</table>';
+      el('f-b4').innerHTML = fill(t.b4P, vals);
+      el('f-b4-list').innerHTML = t.versesLabel + verseLinks(f.proseB4);
+      el('f-a4').innerHTML = fill(t.a4P, vals);
+      el('f-a4-list').innerHTML = t.versesLabel + verseLinks(f.proseA4);
+      el('f-e4').innerHTML = fill(t.e4P, vals);
+      el('f-e4-list').innerHTML = t.versesLabel + verseLinks(f.returns);
+      el('f-open').innerHTML = fill(t.openP, vals);
+      el('f-ole').innerHTML = fill(t.oleP, vals);
+      el('law1').innerHTML = fill(t.law1P, vals);
+      el('law2').innerHTML = fill(t.law2P, vals);
+      el('law3').innerHTML = fill(t.law3P, vals);
+    }
+    document.querySelectorAll('.lang-toggle button').forEach(b =>
+      b.addEventListener('click', () => {
+        lang = b.dataset.lang;
+        const u = new URL(location.href);
+        if (lang === 'en') u.searchParams.delete('lang');
+        else u.searchParams.set('lang', lang);
+        history.replaceState(null, '', u);
+        render();
+      }));
+    render();
     fetch('./ai_analysis_index.json', {cache: 'no-cache'})
       .then(r => r.json())
-      .then(data => {
-        const f = computeFindings(data);
-        el('method-coverage').innerHTML =
-          'The words are joined to the music verse by verse: <span class="count">' +
-          fmt(f.total) + ' verses</span> in ' + f.bookCount + ' books — ' +
-          fmt(f.prose) + ' prose and ' + fmt(f.poetry) + ' poetry. ' +
-          'Each verse carries its Hebrew words with roots, English glosses and semantic domains, against the contour of the music.';
-        const shapeOrder = ['1-1', '1-4-1', '1-2-1', '1-2-4-1'];
-        const segOrder = ['1-4', '4-1', '1-1', '1-2', '2-4', '2-1'];
-        el('method-shapes').innerHTML =
-          '<table class="findings-table"><tr><th>Phrase shape</th><th>Verses</th>' +
-          '<th>Intercadence segment</th><th>Verses containing it</th></tr>' +
-          shapeOrder.map((s, i) => '<tr><td>' + s + '</td><td>' + fmt(f.shapes[s] || 0) +
-            '</td><td>' + (segOrder[i] || '') + '</td><td>' +
-            (segOrder[i] ? fmt(f.segments[segOrder[i]] || 0) : '') + '</td></tr>').join('') +
-          segOrder.slice(4).map(s => '<tr><td></td><td></td><td>' + s + '</td><td>' +
-            fmt(f.segments[s] || 0) + '</td></tr>').join('') +
-          '</table>';
-
-        el('f-b4').innerHTML =
-          'The dominant-to-tonic close is common in poetry — <span class="count">' +
-          fmt(f.poetryB4) + ' of ' + fmt(f.poetry) + ' poetry verses</span> — and in prose it occurs ' +
-          '<span class="count">' + f.proseB4.length + ' times in ' + fmt(f.prose) + ' verses</span>, ' +
-          'every one of them in the Ten Words, in Exodus 20 and Deuteronomy 5. ' +
-          'What once stood as a law, “prose never closes B4→E4”, is now this finding.';
-        el('f-b4-list').innerHTML = 'The verses: ' + verseLinks(f.proseB4);
-
-        const cluster = Object.entries(f.proseA4ByBookChapter)
-          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-          .map(([k, n]) => k + ': ' + n).join(', ');
-        el('f-a4').innerHTML =
-          'Only <span class="count">' + f.proseA4.length + ' of ' + fmt(f.prose) +
-          ' prose verses</span> close from the subdominant straight to the tonic, A4→E4, ' +
-          'against ' + fmt(f.poetryA4) + ' in poetry. They are clustered, not spread evenly: ' +
-          cluster + '. Creation days and the genealogy of Genesis 5 are the largest clusters; ' +
-          'whether these verses form a class of their own is a question for further work, not a conclusion.';
-        el('f-a4-list').innerHTML = 'The verses: ' + verseLinks(f.proseA4);
-
-        el('f-e4').innerHTML =
-          'After the atnah, a verse sometimes returns to the tonic and stays there: the whole closing phrase is the single note [ E4 ]. ' +
-          'This monotonic return, the 1-1 closing phrase inside a larger verse, occurs in <span class="count">' +
-          f.returns.length + ' verses</span> — ' + f.returnsProse + ' in prose and ' + f.returnsPoetry +
-          ' in poetry. After the ole-veyored cadence it never occurs: <span class="count">' +
-          f.returnsAfterOle + ' verses</span>. The supertonic rest always restates its note or moves on; the subdominant rest can fall silent onto the tonic.';
-        el('f-e4-list').innerHTML = 'The verses: ' + verseLinks(f.returns);
-
-        el('f-open').innerHTML =
-          'No poetry verse opens on D4, the subtonic: <span class="count">' + f.poetryOpenD4 +
-          ' of ' + fmt(f.poetry) + ' poetry verses</span>. Prose opens there ' + f.proseOpenD4 +
-          ' times. The two accent systems begin differently, before any cadence is reached.';
-
-        el('f-ole').innerHTML =
-          'The ole ornament is answered by F♯4. Counted at syllable level in the score data ' +
-          '(Psalms, Proverbs and Job, December 2026), F♯4 follows within two syllables in ' +
-          '<span class="count">406 of 406</span> ole verses; where it is not the next syllable, ' +
-          'the intervening syllable repeats the ole pitch and F♯4 arrives one syllable late. ' +
-          'The index confirms the same ' + fmt(f.oleVerses) + ' ole verses; the syllable count itself ' +
-          'is a dated finding from the scores, since the contour collapses repeats.';
-
-        el('law1').innerHTML =
-          'Silluq is on E4 at every verse end: <span class="count">' + fmt(f.endsE4) +
-          ' of ' + fmt(f.total) + ' verses</span> checked.';
-        el('law2').innerHTML =
-          'The step from supertonic to subdominant never occurs in prose: <span class="count">' +
-          f.proseF4A4 + ' of ' + fmt(f.prose) + ' prose verses</span> contain F4→A4 in the contour. ' +
-          'In poetry the corresponding step, F♯4→A4, occurs in ' + fmt(f.poetryFSharpA4) + ' verses.';
-        el('law3').innerHTML =
-          'Ole, the ornament above the text that begins the ole-veyored cadence, never occurs in prose: ' +
-          '<span class="count">' + f.oleProse + ' in ' + fmt(f.prose) + ' prose verses</span>, against ' +
-          '<span class="count">' + fmt(f.olePoetry) + ' in poetry</span>.';
-      })
-      .catch(() => {
-        document.querySelectorAll('#method-coverage, #f-b4, #f-a4, #f-e4, #f-open, #f-ole, #law1, #law2, #law3')
-          .forEach(node => {
-            node.textContent = 'Could not load ai_analysis_index.json — serve the site over HTTP (python -m http.server) rather than opening the file directly.';
-          });
-      });
+      .then(data => { F = computeFindings(data); render(); })
+      .catch(() => { loadFailed = true; render(); });
   }
-
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {computeFindings};
+    module.exports = {computeFindings, STRINGS, fill};
   }
 </script>
 </body>
