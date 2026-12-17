@@ -248,7 +248,14 @@
     const shapes = {}, segments = {};
     V.forEach(v => {
       if (v.shape) shapes[v.shape] = (shapes[v.shape] || 0) + 1;
-      [...new Set(v.seg || [])].forEach(s => { segments[s] = (segments[s] || 0) + 1; });
+      // Count segments as the analysis filter answers to them
+      // (Bob, 2026-12-16): the monotonic [ E4 ] return is a 1-1
+      // segment only, not also a 4-1 (or 2-1), so this table
+      // agrees with the live filter counts.
+      const types = new Set((v.seg || []).map((s, i) =>
+        (v.segc || [])[i] === 'E4' && (s === '4-1' || s === '2-1')
+          ? '1-1' : s));
+      types.forEach(s => { segments[s] = (segments[s] || 0) + 1; });
     });
     return {
       total: V.length,
