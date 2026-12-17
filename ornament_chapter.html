@@ -28,6 +28,7 @@
     .error { color: #800000; font-family: sans-serif; padding: 18px; background: #fff0f0; }
   </style>
 <script src="./menu.js" defer></script>
+<script src="./hebrew_accent_parser.js"></script>
 </head>
 <body>
   <!--nav class="nav"><a href="ornament_usage_by_pitch.html">← Ornament usage by recitation pitch</a></nav></!-->
@@ -37,6 +38,9 @@
     <label><input id="vowel-toggle" type="checkbox"> Show vowel points (niqqud)</label>
 <label style="margin-left: 20px; font-weight: normal; cursor: pointer; color: #800000;">
     <input type="checkbox" id="gematria-toggle"> Show Gematria
+</label>
+<label style="margin-left: 20px; font-weight: normal; cursor: pointer; color: #800000;">
+    <input type="checkbox" id="ext-desc-toggle"> Show extended description
 </label>
     <nav class="chapter-nav" aria-label="Chapter navigation">
       <button type="button" id="previousChapter" disabled>← Previous chapter</button>
@@ -53,13 +57,17 @@
     const chapterRoot = document.getElementById('chapter');
     const vowelToggle = document.getElementById('vowel-toggle');
     const gematriaToggle = document.getElementById('gematria-toggle');
+    const extDescToggle = document.getElementById('ext-desc-toggle');
+    const accentParser = (typeof HebrewAccentParser !== 'undefined') ? new HebrewAccentParser() : null;
+    if (accentParser) accentParser.init('./hebrew_accent_dictionary.json').then(() => render());
     const previousChapterButton = document.getElementById('previousChapter');
     const nextChapterButton = document.getElementById('nextChapter');
     let activeChapter = null;
     let chapterSequence = [];
     let activeChapterIndex = -1;
     vowelToggle.checked = false; 
-    gematriaToggle.checked = false; 
+    gematriaToggle.checked = false;
+    extDescToggle.checked = false; 
     function consonantsAndTeamim(text) {
       // Remove vowels and dot points, but preserve cantillation marks.
       return text.replace(/[\u05B0-\u05BB\u05BC\u05C1\u05C2\u05C7]/g, '');
@@ -169,6 +177,17 @@
 
         // Append your primary music components to the section first
         section.append(heading, text, occurrences, audioContainer);
+
+        // Extended description, as on ornament_records.html: every
+        // accent in the verse, symbol, name and pitch, in order.
+        if (extDescToggle.checked && accentParser && accentParser.isLoaded) {
+          const extDesc = document.createElement('div');
+          extDesc.style.cssText = 'direction: rtl; text-align: right; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e5dfd3; font-family: sans-serif; font-size: 0.88rem; color: #333; word-break: break-word;';
+          extDesc.innerHTML = accentParser.parseVerseText(verse.t).map(a =>
+            `<span style="white-space: nowrap;"><span style="font-family: 'SBL Hebrew', serif; color: #800000; font-size: 1.1rem;">${a.symbolOnAleph || ('א' + a.char)}</span> <strong>${a.nameTranslit}</strong> <span style="font-family: monospace; color: #1a5276;">(${a.pitchOrInterval})</span></span>`
+          ).join('&nbsp;&nbsp;&bull;&nbsp;&nbsp;');
+          section.append(extDesc);
+        }
 
         // ===================================================================
         // OPTIMIZED TOGGLE CONDITIONAL: Only build and append if checked
@@ -303,6 +322,7 @@
     }
     vowelToggle.addEventListener('change', render);
     gematriaToggle.addEventListener('change', render);
+    extDescToggle.addEventListener('change', render);
     previousChapterButton.addEventListener('click', () => navigateChapter(-1));
     nextChapterButton.addEventListener('click', () => navigateChapter(1));
 // Lightweight Experiment Module for ornament_chapter.html
