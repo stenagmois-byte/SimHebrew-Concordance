@@ -1,0 +1,53 @@
+# Publish the site, not the workshop (Bob, 2026-12-17).
+# The repository keeps everything; the deployed site excludes
+# source files readers do not use: MuseScore and MusicXML masters,
+# batch files, developer tools, Audacity projects. Score pages,
+# score JSONs and all audio are published as before, so scores
+# remain accessible by link. Masters stay downloadable from the
+# repository itself on GitHub.
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage site without workshop files
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude '_site' \
+            --exclude 'developer-tools' \
+            --exclude '*.mscz' \
+            --exclude 'musicscores/**/*.xml' \
+            --exclude '*.bat' \
+            --exclude '*.aup3' \
+            --exclude 'desktop.ini' \
+            --exclude 'dir.txt' \
+            ./ _site/
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
