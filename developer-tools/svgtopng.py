@@ -2,6 +2,7 @@ import os
 import re
 import shutil
 import zipfile
+from datetime import datetime
 from pathlib import Path
 from svglib.svglib import svg2rlg
 from reportlab.graphics import renderPM
@@ -143,7 +144,19 @@ def process_volume(epub_path):
     modify_css_classes_safely(temp_extract_dir)
     prune_nav_html(temp_extract_dir)
     
-    final_epub_path = OUTPUT_DIR / epub_path.name
+    # Kindle-ready files carry a compact release stamp: 1 + YYMMDD,
+    # using the source EPUB's local modified date (as shown by Windows).
+    # Normalize an existing Kindle suffix before adding today's stamp so a
+    # dated input never accumulates repeated dates on later runs.
+    stem = epub_path.stem
+    kindle_suffix = re.compile(r"-MotB-Kindle(?:-1\d{6})?$", re.IGNORECASE)
+    if kindle_suffix.search(stem):
+        base_stem = kindle_suffix.sub("", stem)
+    else:
+        base_stem = stem
+    modified_date = datetime.fromtimestamp(epub_path.stat().st_mtime)
+    stamp = f"1{modified_date:%y%m%d}"
+    final_epub_path = OUTPUT_DIR / f"{base_stem}-MotB-Kindle-{stamp}.epub"
     package_epub(temp_extract_dir, final_epub_path)
     shutil.rmtree(temp_extract_dir)
 
