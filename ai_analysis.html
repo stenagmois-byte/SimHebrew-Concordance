@@ -15,7 +15,7 @@
     .analysis-filters input[type=search] { min-width:200px; }
     .analysis-filters button { min-height:34px; padding:5px 12px; color:white; background:#800000; border:0; border-radius:3px; cursor:pointer; font: .9rem sans-serif; }
     .analysis-filters select:disabled { opacity:.55; }
-    #summary { margin-left:auto; color:#555; font: .9rem sans-serif; }
+    #summary { color:#800000; font: bold 1.05rem sans-serif; margin:14px 0 4px; }
     .method-note { color:#555; font-size:.94rem; }
     .findings { background:#f7f3ea; border:1px solid #ddd; padding:12px 16px; margin:14px 0; font-size:.95rem; }
     .findings b { color:#800000; }
@@ -37,14 +37,27 @@
     .pagination button:disabled { opacity:.45; cursor:default; }
     @media (max-width:700px) { .analysis-page { padding:0 10px 30px; } .analysis-table th,.analysis-table td { padding:8px 6px; } .ref { white-space:normal; } #summary { width:100%; margin-left:0; } }
   </style>
+  <style>
+    .domain-picker{flex:1 1 100%;font-family:sans-serif;font-size:.9rem}
+    .domain-picker-label{display:block;margin-bottom:4px}
+    #domain-groups{display:flex;flex-wrap:wrap;gap:6px 14px}
+    #domain-groups details{border:1px solid #ccc;border-radius:3px;padding:2px 8px;background:#fff}
+    #domain-groups summary{cursor:pointer;font-weight:bold}
+    #domain-groups label{display:flex;align-items:center;gap:6px;font-weight:normal;white-space:nowrap;padding:1px 0}
+    #domain-groups input[type=checkbox]{min-height:0;margin:0;flex:none}
+    #domain-selected{margin-top:4px;color:#800000}
+    .meetings{font-family:sans-serif;font-size:.92rem;margin:10px 0}
+    .meetings button{margin:2px 4px 2px 0;padding:2px 9px;border:1px solid #800000;background:white;color:#800000;border-radius:10px;cursor:pointer}
+    .meetings button:hover{background:#800000;color:white}
+  </style>
 </head>
 <body>
   <main class="analysis-page">
     <h1>AI Analysis</h1>
     <p class="subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;">Words and Music</p>
-    <p>Every verse below joins the words to the music: the Hebrew words with their roots, English glosses and semantic domains, against the contour (shape) of the verse. Filter by book, by genre, by the final cadence, by the phrase shape, by intercadence segment and first note, and by the domain of the first word, the final word, or any word in the verse. Hear each verse with the player in its row.</p>
+    <p>Every verse below joins the words to the music: the Hebrew words with their roots, English glosses and semantic domains, against the contour (shape) of the verse. Filter by book, by genre, by the final cadence, by the phrase shape, by intercadence segment and first note, and by semantic domains — tick several domains to cross them: a verse must carry them all. Hear each verse with the player in its row.</p>
     <details><summary>Method ▸</summary>
-    <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour. The Phrases column shows the verse's intercadence segments — the harmonic structure between cadences. A segment runs from one cadence to the next and is named by degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, 1-1, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence on the supertonic. Each segment is named by its degrees and the word it runs to; the contour itself is in the Contour column, not repeated. When a segment filter is chosen, the matching segment is highlighted in the row, its portion of the contour is highlighted with it, and the English words of the phrase are lit too, the glosses being in Hebrew sequence. The boundary accents are atnah on the subdominant, the caesura where the singer rests and hearers ponder; ole-veyored on the supertonic, always before the atnah when both occur; and silluq at the verse end. Only the verse-end silluq cadences — E4 notes inside the verse are part of the phrase, not cadences. If the first note of the first word after the atnah is E4 and there are no other sublinear accents in the rest of the verse, that is an E4-only phrase (Genesis 1:3, "and there was light") — find it with segment 1-1, which finds that monotonic return inside a larger verse as well as whole-verse 1-1; it is distinguished from an ordinary 4-1 return, and its segment is labelled 1-1 in the Phrases column. Its frequent neighbour is the A4 E4 return, the subdominant restated before resolving (segment contour A4 E4). After the ole-veyored cadence the same shapes occur through the supertonic: F♯4 E4 closing (segment 2-1), F♯4 A4 going on to the atnah (segment 2-4). The final-cadence "E4 only (whole verse)" is different: a whole verse on the tonic, as in the psalm headings. Zaqef-qatan is breathing, not a cadence: its divisions are marked ¦ inside a segment, showing how the Masoretes divided the text, but they do not cut the harmonic phrase. A second atnah in a verse (‡, marked † where it falls) is effectively an ornament resolving to E4, so there is no 4-4 segment; the ‡ mark shows where a second atnah falls, for those who go looking. The phrase division is verified against the site's own reconciliation data (<em>reconciliation_occurrences.json</em>). Choosing a book forces its genre (only Job mixes prose and poetry), and options that cannot occur are greyed out; the domain list is grouped under the seven top-level domains, each sub-domain shown with its parent as a reminder of where it lies. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
+    <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour. The Phrases column shows the verse's intercadence segments — the harmonic structure between cadences. A segment runs from one cadence to the next and is named by degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, 1-1, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence on the supertonic. Each segment is named by its degrees and the word it runs to; the contour itself is in the Contour column, not repeated. When a segment filter is chosen, the matching segment is highlighted in the row, its portion of the contour is highlighted with it, and the English words of the phrase are lit too, the glosses being in Hebrew sequence. The boundary accents are atnah on the subdominant, the caesura where the singer rests and hearers ponder; ole-veyored on the supertonic, always before the atnah when both occur; and silluq at the verse end. Only the verse-end silluq cadences — E4 notes inside the verse are part of the phrase, not cadences. If the first note of the first word after the atnah is E4 and there are no other sublinear accents in the rest of the verse, that is an E4-only phrase (Genesis 1:3, "and there was light") — find it with segment 1-1, which finds that monotonic return inside a larger verse as well as whole-verse 1-1; it is distinguished from an ordinary 4-1 return, and its segment is labelled 1-1 in the Phrases column. Its frequent neighbour is the A4 E4 return, the subdominant restated before resolving (segment contour A4 E4). After the ole-veyored cadence the same shapes occur through the supertonic: F♯4 E4 closing (segment 2-1), F♯4 A4 going on to the atnah (segment 2-4). The final-cadence "E4 only (whole verse)" is different: a whole verse on the tonic, as in the psalm headings. Zaqef-qatan is breathing, not a cadence: its divisions are marked ¦ inside a segment, showing how the Masoretes divided the text, but they do not cut the harmonic phrase. A second atnah in a verse (‡, marked † where it falls) is effectively an ornament resolving to E4, so there is no 4-4 segment; the ‡ mark shows where a second atnah falls, for those who go looking. The phrase division is verified against the site's own reconciliation data (<em>reconciliation_occurrences.json</em>). Choosing a book forces its genre (only Job mixes prose and poetry), and options that cannot occur are greyed out; the domain list is grouped under the seven top-level domains, each parent named once at the head of its group; ticking several sub-domains crosses them, so a verse must carry them all, and the meetings list ranks the other domains by how much oftener they meet the selection than their separate frequencies predict (lift), counted inside the chosen book and genre, with Grammar and Names set aside since they do not typically cross. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
     </details>
     <p><a class="findings-link" href="ai_analysis_findings.html">Findings and laws →</a></p>
     <details><summary>Findings and laws ▸</summary>
@@ -56,6 +69,7 @@
       <button type="button" data-col="he">עברית — Hebrew</button>
     </div>
     <style>.lang-toggle button{padding:5px 14px;border:1px solid #800000;background:white;color:#800000;border-radius:3px;cursor:pointer;font-size:.95rem}.lang-toggle button[aria-pressed="true"]{background:#800000;color:white}.heb-col{direction:rtl;text-align:right;font:1.25rem/1.7 'Times New Roman',serif}</style>
+    <p id="summary" aria-live="polite">Loading analysis index…</p>
     <div class="analysis-filters">
       <label>Book<select id="book"><option value="">All books</option></select></label>
       <label>Genre<select id="genre"><option value="all">All</option><option value="prose">Prose</option><option value="poetry">Poetry</option></select></label>
@@ -104,11 +118,15 @@
         <option value="first">First word</option>
         <option value="final">Final word</option>
       </select></label>
-      <label>Domain<select id="domain"><option value="">Any domain</option></select></label>
+      <div class="domain-picker" id="domain-picker">
+        <span class="domain-picker-label">Domains — tick several to cross them (verse must carry all)</span>
+        <div id="domain-groups">Loading domains…</div>
+        <div id="domain-selected" aria-live="polite"></div>
+      </div>
       <label>Reference, gloss, root, or Hebrew word<input id="search" type="search" placeholder="e.g. Psalm 136:1, selah, ksd, חסד"></label>
       <button id="clear-filters" type="button">Clear filters</button>
-      <span id="summary" aria-live="polite">Loading analysis index…</span>
     </div>
+    <div id="meetings" class="meetings" aria-live="polite"></div>
     <table class="analysis-table">
       <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>Phrases</th><th>First root · domain</th><th>Final root · domain</th><th id="text-col-head">English (word glosses in Hebrew order)</th><th>Listen</th></tr></thead>
       <tbody id="results"><tr><td colspan="9" class="empty">Loading index…</td></tr></tbody>
@@ -124,6 +142,24 @@
     // an answer rather than a question). The ‡ mark is there to be
     // discovered; ?two-atnahs=1 remains for those who know.
     let twoAtnahsOnly = false;
+    // Domain crossing prototype (Bob, 2026-12-21): multi-selection.
+    // A verse matches when it carries ALL ticked sub-domains.
+    // Grammar and Names are set aside from the meetings ranking:
+    // they do not typically cross.
+    const SET_ASIDE_PARENTS = new Set(['GRAMMAR', 'NAMES']);
+    let parentOf = {};
+    function titleCaseParent(parent) {
+      return parent.charAt(0) + parent.slice(1).toLowerCase();
+    }
+    function selectedDomains() {
+      return [...document.querySelectorAll('#domain-groups input[type=checkbox]:checked')]
+        .map(box => box.value);
+    }
+    function setSelectedDomains(domains) {
+      const wanted = new Set(domains);
+      document.querySelectorAll('#domain-groups input[type=checkbox]')
+        .forEach(box => { box.checked = wanted.has(box.value); });
+    }
     // Prototype: text column language. ?col=he or ?lang=he shows the
     // Hebrew words (index field heb, HTML entities) in place of the
     // English glosses. Domains and roots stay English.
@@ -244,8 +280,9 @@
     }
     function clearFilters() {
       for (const id of ['book','cadence','shape','segment','first-note',
-                        'seg-contour','domain','search'])
+                        'seg-contour','search'])
         el(id).value = '';
+      setSelectedDomains([]);
       el('genre').value = 'all';
       el('domain-scope').value = 'any';
       twoAtnahsOnly = false;
@@ -280,7 +317,7 @@
       const genre = el('genre').value;
       const cadence = el('cadence').value;
       const shape = el('shape').value;
-      const domain = el('domain').value;
+      const domains = selectedDomains();
       const scope = el('domain-scope').value;
       const search = el('search').value.trim().toLocaleLowerCase();
       const segment = el('segment').value;
@@ -302,10 +339,10 @@
         if (!hit) return false;
       }
       if (twoAtnahs && v.etnahta !== 2) return false;
-      if (domain) {
-        if (scope === 'first' && v.fw[2] !== domain) return false;
-        if (scope === 'final' && v.lw[2] !== domain) return false;
-        if (scope === 'any' && !v.dom.includes(domain)) return false;
+      if (domains.length) {
+        if (scope === 'first' && !domains.includes(v.fw[2])) return false;
+        else if (scope === 'final' && !domains.includes(v.lw[2])) return false;
+        else if (scope === 'any' && !domains.every(d => v.dom.includes(d))) return false;
       }
       if (search) {
         const aliases = referenceAliases(v).map(a => a.toLocaleLowerCase());
@@ -407,7 +444,65 @@
       }
       return spans;
     }
+    // Meetings: for the current domain selection, the other
+    // sub-domains ranked by lift — meetings observed versus
+    // meetings expected from the separate frequencies — counted
+    // inside the current book/genre filter (genre distorts lift).
+    // Grammar and Names set aside. Clicking a meeting adds it to
+    // the crossing. Counts and expectations shown beside every
+    // lift; small counts mislead, so a minimum is applied.
+    function renderMeetings() {
+      const box = document.getElementById('meetings');
+      const selected = selectedDomains();
+      const selNote = document.getElementById('domain-selected');
+      selNote.textContent = selected.length
+        ? 'Crossing: ' + selected.join(' × ') + ' — verse must carry all.'
+        : 'No domain ticked: any domain.';
+      if (!selected.length || !indexData) { box.innerHTML = ''; return; }
+      const book = el('book').value, genre = el('genre').value;
+      const pool = indexData.verses.filter(v =>
+        (!book || String(v.b) === book) && (genre === 'all' || v.g === genre));
+      const base = pool.filter(v => selected.every(d => v.dom.includes(d)));
+      if (!base.length) {
+        box.innerHTML = '<b>Meetings</b> — the crossing itself is empty here.';
+        return;
+      }
+      const freq = {};
+      for (const v of pool) for (const d of new Set(v.dom)) freq[d] = (freq[d] || 0) + 1;
+      const meet = {};
+      for (const v of base) for (const d of new Set(v.dom)) meet[d] = (meet[d] || 0) + 1;
+      const rows = indexData.domains
+        .filter(d => !selected.includes(d) && !SET_ASIDE_PARENTS.has(parentOf[d]))
+        .map(d => {
+          const count = meet[d] || 0;
+          const expected = base.length * (freq[d] || 0) / pool.length;
+          return {d, count, expected, lift: expected ? count / expected : 0};
+        });
+      const minCount = rows.some(r => r.count >= 20) ? 20 : 5;
+      const top = rows.filter(r => r.count >= minCount)
+        .sort((a, b) => b.lift - a.lift).slice(0, 12);
+      const never = rows.filter(r => r.count === 0 && r.expected >= 5)
+        .sort((a, b) => b.expected - a.expected).slice(0, 6);
+      const scopeName = book ? indexData.books[book] : (genre === 'all' ? 'whole Bible' : genre);
+      let html = `<b>Meetings</b> with ${selected.join(' × ')} in ${scopeName} ` +
+        `(${base.length.toLocaleString()} verses carry the crossing; lift = meetings ÷ expected; ` +
+        `Grammar and Names set aside; click to add to the crossing):<br>`;
+      html += top.map(r =>
+        `<button type="button" data-meet="${r.d}">${r.d} — ${r.count} verses, ` +
+        `${r.expected.toFixed(0)} expected, ${r.lift.toFixed(1)}×</button>`).join('');
+      if (never.length)
+        html += '<br>Never meets here, though expected: ' +
+          never.map(r => `${r.d} (${r.expected.toFixed(0)} expected)`).join(', ') + '.';
+      box.innerHTML = html;
+      box.querySelectorAll('button[data-meet]').forEach(b =>
+        b.addEventListener('click', () => {
+          setSelectedDomains([...selectedDomains(), b.dataset.meet]);
+          currentPage = 0; render();
+        }));
+    }
+
     function render() {
+      renderMeetings();
       const filtered = indexData.verses.filter(matches);
       const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       currentPage = Math.min(currentPage, totalPages - 1);
@@ -526,26 +621,36 @@
       bookGenres = {};
       for (const v of data.verses)
         (bookGenres[String(v.b)] = bookGenres[String(v.b)] || new Set()).add(v.g);
-      const domSel = document.getElementById('domain');
       const hierarchy = data.meta && data.meta.domains;
-      if (hierarchy && hierarchy.parent_of) {
-        // Grouped under the seven top-level domains, each sub-domain
-        // labelled "label · PARENT" as a reminder of where it lies.
+      parentOf = (hierarchy && hierarchy.parent_of) || {};
+      {
+        // Checkbox groups under the seven top-level domains, each
+        // parent named once, in title case, at the head of its
+        // group — not repeated after every sub-domain (Bob,
+        // 2026-12-21). Tick several to cross them.
+        const groupsBox = document.getElementById('domain-groups');
+        groupsBox.innerHTML = '';
         const grouped = new Set();
-        for (const parent of hierarchy.parents || []) {
-          const subs = data.domains.filter(d => hierarchy.parent_of[d] === parent);
-          if (!subs.length) continue;
-          const group = document.createElement('optgroup'); group.label = parent;
-          subs.forEach(d => { const option = document.createElement('option');
-            option.value = d; option.textContent = `${d} · ${parent}`;
-            group.append(option); grouped.add(d); });
-          domSel.append(group);
-        }
-        data.domains.filter(d => !grouped.has(d)).forEach(d => {
-          const option = document.createElement('option');
-          option.value = d; option.textContent = d; domSel.append(option); });
-      } else {
-        data.domains.forEach(d => { const option = document.createElement('option'); option.value = d; option.textContent = d; domSel.append(option); });
+        const addGroup = (label, subs) => {
+          if (!subs.length) return;
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = label;
+          details.append(summary);
+          subs.forEach(d => {
+            const lab = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox'; box.value = d;
+            box.addEventListener('input', () => { currentPage = 0; render(); });
+            lab.append(box, document.createTextNode(' ' + d));
+            details.append(lab); grouped.add(d);
+          });
+          groupsBox.append(details);
+        };
+        for (const parent of (hierarchy && hierarchy.parents) || [])
+          addGroup(titleCaseParent(parent),
+                   data.domains.filter(d => parentOf[d] === parent));
+        addGroup('Other', data.domains.filter(d => !grouped.has(d)));
       }
       const ps = data.verses.filter(v => v.b === 27);
       const selah = ps.filter(v => v.lw[0] === 'selah');
@@ -576,15 +681,17 @@
          'rerun generate_ai_analysis_index.py and hard-refresh (Ctrl+F5); ' +
          'segment filters return nothing until then.');
       const params = new URLSearchParams(location.search);
-      for (const id of ['book','genre','cadence','shape','segment','first-note','seg-contour','domain-scope','domain','search'])
+      for (const id of ['book','genre','cadence','shape','segment','first-note','seg-contour','domain-scope','search'])
         if (params.has(id)) document.getElementById(id).value = params.get(id);
+      if (params.has('domain'))
+        setSelectedDomains(params.get('domain').split(',').map(d => d.trim()).filter(Boolean));
       if (params.has('two-atnahs'))
         twoAtnahsOnly =
           ['1','true','on'].includes(params.get('two-atnahs'));
       for (const id of ['book','genre','shape','segment'])
         document.getElementById(id).addEventListener('input',
           () => { currentPage = 0; applyDependencies(); render(); });
-      for (const id of ['cadence','first-note','seg-contour','domain-scope','domain','search'])
+      for (const id of ['cadence','first-note','seg-contour','domain-scope','search'])
         document.getElementById(id).addEventListener('input',
           () => { currentPage = 0; render(); });
       document.getElementById('clear-filters').addEventListener('click', clearFilters);

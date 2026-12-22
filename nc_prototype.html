@@ -80,9 +80,12 @@ h1 { margin:.7rem 0 .25rem; font-size:clamp(1.7rem,4vw,2.5rem); }
       <button class="explorer-button" type="button" data-explorer-mode="book" aria-pressed="false">By book</button>
       <button class="explorer-button" type="button" data-explorer-mode="subdomain" aria-pressed="false">By subdomain</button>
     </div>
-    <label class="search-label" for="explorer-group-search">Find a domain, book, or subdomain
-      <input id="explorer-group-search" class="explorer-search" type="search" autocomplete="off" placeholder="Search group names">
-    </label>
+    <div id="explorer-group-search-wrap" hidden>
+      <label class="search-label" for="explorer-group-search"><span id="explorer-group-search-prompt">Search books or words</span>
+        <input id="explorer-group-search" class="explorer-search" type="search" autocomplete="off" placeholder="Book, subdomain, Hebrew, SimHebrew, root, or English">
+      </label>
+      <p class="explorer-status">Searches group names and their assigned words. Select a badge to see matching forms; in Subdomain view, an exact book name also sets the Book filter.</p>
+    </div>
     <p id="explorer-load-status" class="explorer-status" aria-live="polite">Loading the word-domain export…</p>
     <div id="explorer-badges" class="explorer-badges" aria-label="Available groups"></div>
     <div id="explorer-detail" hidden>
@@ -97,6 +100,7 @@ h1 { margin:.7rem 0 .25rem; font-size:clamp(1.7rem,4vw,2.5rem); }
           <label class="search-label" for="explorer-word-search">Find a Hebrew word, SimHebrew form, gloss, or root
             <input id="explorer-word-search" class="explorer-search" type="search" autocomplete="off" placeholder="Search within these words">
           </label>
+          <p class="explorer-status">This refines the selected group and first search; both filters apply to the same word record.</p>
           <label class="search-label" for="explorer-book-filter">Book
             <select id="explorer-book-filter" class="explorer-search"><option value="all">All books</option></select>
           </label>

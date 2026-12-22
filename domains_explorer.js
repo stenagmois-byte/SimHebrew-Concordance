@@ -1,6 +1,8 @@
 (() => {
   const modeButtons = [...document.querySelectorAll('[data-explorer-mode]')];
   const groupSearch = document.getElementById('explorer-group-search');
+  const groupSearchWrap = document.getElementById('explorer-group-search-wrap');
+  const groupSearchPrompt = document.getElementById('explorer-group-search-prompt');
   const loadStatus = document.getElementById('explorer-load-status');
   const badges = document.getElementById('explorer-badges');
   const detail = document.getElementById('explorer-detail');
@@ -68,6 +70,7 @@
 const lemmaToRoots = new Map();
 
   const fold = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().trim();
+  const recordSearchCache = new WeakMap();
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[char]));
@@ -115,6 +118,8 @@ function buildLemmaRootMap(allRows) {
   let selectedKey = '';
   let selectedGroup = null;
   let activeScope = null;
+  let activeGroupQuery = '';
+  let baseWordGroups = new Map();
   let wordGroupsByRoot = [];
   let activeWords = new Map();
   let selectedWord = null;
@@ -163,9 +168,14 @@ function buildLemmaRootMap(allRows) {
 
   function setMode(nextMode) {
     mode = nextMode;
+    groupSearchWrap.hidden = mode === 'domain';
+    groupSearchPrompt.textContent = mode === 'book' ? 'Search books or words' : 'Search subdomains, books, or words';
+    groupSearch.value = '';
     selectedKey = '';
     selectedGroup = null;
     activeScope = null;
+    activeGroupQuery = '';
+    baseWordGroups = new Map();
     detail.hidden = true;
     modeButtons.forEach(button => {
       const active = button.dataset.explorerMode === mode;
@@ -178,7 +188,9 @@ function buildLemmaRootMap(allRows) {
   function renderBadges() {
     const query = fold(groupSearch.value);
     const groups = [...activeIndex().values()]
-      .filter(group => fold(`${group.label} ${group.parent}`).includes(query))
+      .filter(group => !query
+        || fold(`${group.label} ${group.parent}`).includes(query)
+        || group.rows.some(item => recordMatches(item, query)))
       .sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
     badges.innerHTML = groups.map(group => {
       const active = group.key === selectedKey;
@@ -188,6 +200,33 @@ function buildLemmaRootMap(allRows) {
       return `<button class="explorer-badge${active ? ' is-active' : ''}" type="button" data-group-key="${escapeHtml(group.key)}" aria-pressed="${active}">${label}<b>${group.rows.length.toLocaleString()}</b></button>`;
     }).join('');
     if (!groups.length) badges.innerHTML = '<p class="explorer-status">No matching groups.</p>';
+  }
+
+  function recordMatches(item, query) {
+    // Callers pass an already-folded query; each row's searchable text is cached.
+    const normalizedQuery = query;
+    if (!normalizedQuery) return true;
+    let searchable = recordSearchCache.get(item);
+    if (searchable === undefined) {
+      const bookId = String(item.k || '').split('_')[0];
+      const book = bookInfo[bookId];
+      searchable = fold([
+        item.p, item.d, item.k, book?.name, book?.short, book?.code,
+        item.h && decodeHtml(item.h), item.f, item.r, item.e, item.l
+      ].filter(Boolean).join(' '));
+      recordSearchCache.set(item, searchable);
+    }
+    return searchable.includes(normalizedQuery);
+  }
+
+  function exactBookMatch(query, rows) {
+    if (!query) return '';
+    const ids = [...new Set(rows.map(item => String(item.k || '').split('_')[0]))];
+    const matches = ids.filter(id => {
+      const book = bookInfo[id];
+      return book && [book.name, book.short, book.code].some(value => fold(value) === query);
+    });
+    return matches.length === 1 ? matches[0] : '';
   }
 
   function renderSubdomains(parent) {
@@ -307,22 +346,21 @@ function buildLemmaRootMap(allRows) {
     }).join('');
   }
 
-function buildWordGroups() {
-    const selectedBook = bookFilter.value;
-    const groups = new Map();
-    const query = fold(wordSearch.value);
+function prepareWordGroups() {
+    baseWordGroups = new Map();
+    if (!activeScope) return;
     for (const item of activeScope.rows) {
-      if (selectedBook !== 'all' && String(item.k || '').split('_')[0] !== selectedBook) continue;
+      if (activeGroupQuery && !recordMatches(item, activeGroupQuery)) continue;
       const root = item.r || '(no root)';
       const form = item.f || '(no form)';
       const key = `${root}\u001f${form}`;
-      let word = groups.get(key);
+      let word = baseWordGroups.get(key);
       if (!word) {
         word = {
-          key, root, form, rows: [], hebrewCounts: new Map(), searchTerms: new Set(),
-          sharedLemmas: new Map(), lemmaCollisions: [], overlap: false, lemmaMatch: ''
+          key, root, form, rows: [], sharedLemmas: new Map(),
+          lemmaCollisions: [], overlap: false, lemmaMatch: ''
         };
-        groups.set(key, word);
+        baseWordGroups.set(key, word);
       }
       word.rows.push(item);
       const rawLemma = (item.l || '').trim();
@@ -339,25 +377,35 @@ function buildWordGroups() {
           word.sharedLemmas.set(foldedLemma, { lemma: rawLemma, roots });
         }
       }
-
-      const hebrew = decodeHtml(item.h || '');
-      if (hebrew) word.hebrewCounts.set(hebrew, (word.hebrewCounts.get(hebrew) || 0) + 1);
-      for (const value of [hebrew, item.e, item.f, item.r, item.d, item.p, item.l, item.k]) {
-        if (value) word.searchTerms.add(fold(value));
-      }
     }
 
-    for (const word of groups.values()) {
+    for (const word of baseWordGroups.values()) {
       word.overlap = word.sharedLemmas.size > 0;
       word.lemmaCollisions = [...word.sharedLemmas.values()];
       word.lemmaMatch = word.lemmaCollisions.map(col => col.lemma).join('; ');
     }
+  }
+
+  function buildWordGroups() {
+    const selectedBook = bookFilter.value;
+    const query = fold(wordSearch.value);
+    const groups = new Map();
+    for (const word of baseWordGroups.values()) {
+      const rows = word.rows.filter(item =>
+        (selectedBook === 'all' || String(item.k || '').split('_')[0] === selectedBook)
+        && (!query || recordMatches(item, query))
+      );
+      if (!rows.length) continue;
+      const hebrewCounts = new Map();
+      for (const item of rows) {
+        const hebrew = decodeHtml(item.h || '');
+        if (hebrew) hebrewCounts.set(hebrew, (hebrewCounts.get(hebrew) || 0) + 1);
+      }
+      groups.set(word.key, {...word, rows, hebrewCounts});
+    }
 
     activeWords = groups;
-    const filtered = [...groups.values()].filter(word =>
-      (!overlapOnly.checked || word.overlap)
-      && (!query || [...word.searchTerms].some(value => value.includes(query)))
-    );
+    const filtered = [...groups.values()].filter(word => !overlapOnly.checked || word.overlap);
     const byRoot = new Map();
     for (const word of filtered) {
       if (!byRoot.has(word.root)) byRoot.set(word.root, []);
@@ -368,7 +416,7 @@ function buildWordGroups() {
       words: words.sort((a, b) => b.rows.length - a.rows.length || a.form.localeCompare(b.form)),
       count: words.reduce((sum, word) => sum + word.rows.length, 0)
     })).sort((a, b) => b.count - a.count || a.root.localeCompare(b.root));
-}
+  }
 
   
   function representativeHebrew(word) {
@@ -377,11 +425,7 @@ function buildWordGroups() {
 
   function renderWordGroups() {
     buildWordGroups();
-    const totalForms = [...activeWords.values()].filter(word => {
-      const query = fold(wordSearch.value);
-      return (!overlapOnly.checked || word.overlap)
-        && (!query || [...word.searchTerms].some(value => value.includes(query)));
-    }).length;
+    const totalForms = [...activeWords.values()].filter(word => !overlapOnly.checked || word.overlap).length;
     const visibleRoots = wordGroupsByRoot.slice(0, rootLimit);
     const scopeLabel = mode === 'subdomain'
       ? `${activeScope.parent} · ${activeScope.label}`
@@ -452,16 +496,20 @@ function buildWordGroups() {
     loadMore.hidden = visibleOccurrences.length <= occurrenceLimit;
   }
 
-  function openWordScope(group) {
+  function openWordScope(group, query = '') {
     activeScope = group;
+    activeGroupQuery = fold(query);
     subdomainStep.hidden = true;
     wordStep.hidden = false;
     occurrencePanel.hidden = true;
     selectedWord = null;
+    const bookMatch = mode === 'subdomain' ? exactBookMatch(fold(query), group.rows) : '';
     wordSearch.value = '';
     rootLimit = ROOT_PAGE_SIZE;
     bookFilter.parentElement.hidden = mode === 'book';
     populateBookFilter(group.rows);
+    if (bookMatch) bookFilter.value = bookMatch;
+    prepareWordGroups();
     renderWordGroups();
   }
 
@@ -479,7 +527,7 @@ function buildWordGroups() {
       subdomainStep.hidden = false;
       renderSubdomains(selectedGroup.label);
     } else {
-      openWordScope(selectedGroup);
+      openWordScope(selectedGroup, groupSearch.value);
     }
     renderBadges();
     detail.scrollIntoView({block:'nearest', behavior:'smooth'});
@@ -489,14 +537,21 @@ function buildWordGroups() {
     const group = indexes.subdomain.get(key);
     if (!group) return;
     selectedHeading.textContent = `${group.parent} · ${group.label}`;
-    openWordScope(group);
+    openWordScope(group, groupSearch.value);
     subdomainBadges.querySelectorAll('[data-subdomain-key]').forEach(button => {
       button.classList.toggle('is-active', button.dataset.subdomainKey === key);
     });
   }
 
   modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.explorerMode)));
-  groupSearch.addEventListener('input', renderBadges);
+  groupSearch.addEventListener('input', () => {
+    renderBadges();
+    if (mode !== 'domain' && !detail.hidden && activeScope) {
+      activeGroupQuery = fold(groupSearch.value);
+      prepareWordGroups();
+      renderWordGroups();
+    }
+  });
   wordSearch.addEventListener('input', () => {
     rootLimit = ROOT_PAGE_SIZE;
     renderWordGroups();
