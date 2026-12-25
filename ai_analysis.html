@@ -6,6 +6,8 @@
   <link rel="stylesheet" href="qstyles.css">
   <script src="./menu.js" defer></script>
   <title>AI Analysis — Words and Music</title>
+  <!-- EXTENDED PROTOTYPE 2026-12-23 late: multi-shape (OR), keyword subset (whole chapter by superscription/first verse, or anywhere, or verse), SimHebrew root-in-verse via consonantal transliteration of index heb (index has no per-word roots except first/final). -->
+  <!-- GEMATRIA PROTOTYPE 2026-12-23: based on live ai_analysis.html fetched 2026-12-23; per-verse gematria computed in-browser from index heb entities, Bob mapping, final letters regular values. -->
   <!-- PROTOTYPE 2026-12-16: English glosses / Hebrew column toggle (?col=he or ?lang=he). Domains and roots stay English, per Bob's ruling. -->
   <style>
     .analysis-page { max-width: 1180px; margin: 0 auto; padding: 0 18px 40px; }
@@ -49,15 +51,21 @@
     .meetings{font-family:sans-serif;font-size:.92rem;margin:10px 0}
     .meetings button{margin:2px 4px 2px 0;padding:2px 9px;border:1px solid #800000;background:white;color:#800000;border-radius:10px;cursor:pointer}
     .meetings button:hover{background:#800000;color:white}
+    .shape-picker{font-family:sans-serif;font-size:.9rem}
+    .shape-picker legend{color:#444;padding:0}
+    .shape-picker{border:1px solid #bbb;background:white;padding:6px 10px;margin:0}
+    .shape-picker label{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:1px 0}
+    .shape-picker input[type=checkbox]{min-height:0;margin:0;flex:none}
+    .shape-picker label.disabled{opacity:.45}
   </style>
 </head>
 <body>
   <main class="analysis-page">
     <h1>AI Analysis</h1>
     <p class="subtitle" style="font-size:1.15rem;color:#555;margin-top:-8px;">Words and Music</p>
-    <p>Every verse below joins the words to the music: the Hebrew words with their roots, English glosses and semantic domains, against the contour (shape) of the verse. Filter by book, by genre, by the final cadence, by the phrase shape, by intercadence segment and first note, and by semantic domains — tick several domains to cross them: a verse must carry them all. Hear each verse with the player in its row.</p>
+    <p>Every verse below joins the words to the music: the Hebrew words with their roots, English glosses and semantic domains, against the contour (shape) of the verse. Filter by book, by genre, by the final cadence, by the phrase shape, by intercadence segment and first note, by semantic domains — tick several domains to cross them: a verse must carry them all — by several phrase shapes at once (a verse matching any ticked shape), by a keyword subset (for example Korah, David, or ascents, taking the whole psalm), by a SimHebrew root occurring in the verse, and by the verse gematria total. Hear each verse with the player in its row.</p>
     <details><summary>Method ▸</summary>
-    <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour. The Phrases column shows the verse's intercadence segments — the harmonic structure between cadences. A segment runs from one cadence to the next and is named by degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, 1-1, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence on the supertonic. Each segment is named by its degrees and the word it runs to; the contour itself is in the Contour column, not repeated. When a segment filter is chosen, the matching segment is highlighted in the row, its portion of the contour is highlighted with it, and the English words of the phrase are lit too, the glosses being in Hebrew sequence. The boundary accents are atnah on the subdominant, the caesura where the singer rests and hearers ponder; ole-veyored on the supertonic, always before the atnah when both occur; and silluq at the verse end. Only the verse-end silluq cadences — E4 notes inside the verse are part of the phrase, not cadences. If the first note of the first word after the atnah is E4 and there are no other sublinear accents in the rest of the verse, that is an E4-only phrase (Genesis 1:3, "and there was light") — find it with segment 1-1, which finds that monotonic return inside a larger verse as well as whole-verse 1-1; it is distinguished from an ordinary 4-1 return, and its segment is labelled 1-1 in the Phrases column. Its frequent neighbour is the A4 E4 return, the subdominant restated before resolving (segment contour A4 E4). After the ole-veyored cadence the same shapes occur through the supertonic: F♯4 E4 closing (segment 2-1), F♯4 A4 going on to the atnah (segment 2-4). The final-cadence "E4 only (whole verse)" is different: a whole verse on the tonic, as in the psalm headings. Zaqef-qatan is breathing, not a cadence: its divisions are marked ¦ inside a segment, showing how the Masoretes divided the text, but they do not cut the harmonic phrase. A second atnah in a verse (‡, marked † where it falls) is effectively an ornament resolving to E4, so there is no 4-4 segment; the ‡ mark shows where a second atnah falls, for those who go looking. The phrase division is verified against the site's own reconciliation data (<em>reconciliation_occurrences.json</em>). Choosing a book forces its genre (only Job mixes prose and poetry), and options that cannot occur are greyed out; the domain list is grouped under the seven top-level domains, each parent named once at the head of its group; ticking several sub-domains crosses them, so a verse must carry them all, and the meetings list ranks the other domains by how much oftener they meet the selection than their separate frequencies predict (lift), counted inside the chosen book and genre, with Grammar and Names set aside since they do not typically cross. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
+    <p class="method-note">Method, in full, so the counts can be checked: the contour is the pitch tokens of the verse with repeats collapsed — C4, D4, E4, F4 and F♯4, G4 and G♯4, A4, B4, C5 — in the Sublinear-phrases format, e.g. [ E4 G♯4 A4 G♯4 E4 ]. Notes are never abbreviated to a single upper-case letter: the prose scale is c d e f g A B C, low c is C4 and high C is C5, and notes above C5 occur only with a few ornaments and are never recitation notes. The final cadence is the last distinct pitch before the final E4 — B4→E4 is the dominant-to-tonic close. The phrase shape is the site's abbreviated language (<em>musicalterms.html</em>): (1-1) colon, (1-2-1) bi-colon with an ole-veyored cadence on the supertonic, (1-4-1) bi-colon with an atnah cadence on the subdominant, (1-2-4-1) tri-colon with both. Shape here is derived from the data — ole present, and a mid-verse A4 in the contour. The Phrases column shows the verse's intercadence segments — the harmonic structure between cadences. A segment runs from one cadence to the next and is named by degrees: 1-4 approaching the subdominant, 4-1 returning to the tonic, 1-1, and in poetry 1-2, 2-4 and 2-1 through the ole-veyored cadence on the supertonic. Each segment is named by its degrees and the word it runs to; the contour itself is in the Contour column, not repeated. When a segment filter is chosen, the matching segment is highlighted in the row, its portion of the contour is highlighted with it, and the English words of the phrase are lit too, the glosses being in Hebrew sequence. The boundary accents are atnah on the subdominant, the caesura where the singer rests and hearers ponder; ole-veyored on the supertonic, always before the atnah when both occur; and silluq at the verse end. Only the verse-end silluq cadences — E4 notes inside the verse are part of the phrase, not cadences. If the first note of the first word after the atnah is E4 and there are no other sublinear accents in the rest of the verse, that is an E4-only phrase (Genesis 1:3, "and there was light") — find it with segment 1-1, which finds that monotonic return inside a larger verse as well as whole-verse 1-1; it is distinguished from an ordinary 4-1 return, and its segment is labelled 1-1 in the Phrases column. Its frequent neighbour is the A4 E4 return, the subdominant restated before resolving (segment contour A4 E4). After the ole-veyored cadence the same shapes occur through the supertonic: F♯4 E4 closing (segment 2-1), F♯4 A4 going on to the atnah (segment 2-4). The final-cadence "E4 only (whole verse)" is different: a whole verse on the tonic, as in the psalm headings. Zaqef-qatan is breathing, not a cadence: its divisions are marked ¦ inside a segment, showing how the Masoretes divided the text, but they do not cut the harmonic phrase. A second atnah in a verse (‡, marked † where it falls) is effectively an ornament resolving to E4, so there is no 4-4 segment; the ‡ mark shows where a second atnah falls, for those who go looking. The phrase division is verified against the site's own reconciliation data (<em>reconciliation_occurrences.json</em>). Choosing a book forces its genre (only Job mixes prose and poetry), and options that cannot occur are greyed out; the domain list is grouped under the seven top-level domains, each parent named once at the head of its group; ticking several sub-domains crosses them, so a verse must carry them all, and the meetings list ranks the other domains by how much oftener they meet the selection than their separate frequencies predict (lift), counted inside the chosen book and genre, with Grammar and Names set aside since they do not typically cross. Gematria is the sum over the verse's Hebrew letters in the index, using the standard values (alef 1 … tav 400) with final letters at their regular values (final kaf 20, mem 40, nun 50, pe 80, tsadi 90); vowel points and accents carry no value. The ihvh count is occurrences of the bare form יהוה in the verse; prefixed forms (ליהוה and the like) are not counted there. Gematria filters are questions, not findings: any total, range, or multiple may be chosen, and no combination is greyed out. Phrase shapes may be ticked several at once and combine with OR, so the two ole shapes (1-2-1) and (1-2-4-1) can be traced together; no shape is greyed out by a finding, only by book, genre, or a chosen segment that cannot occur in it. The keyword subset matches the English glosses (and Hebrew) and, by default, takes the whole chapter when the keyword stands in its first verse — the superscription, as with Korah, David, and the ascents (type <em>ascents</em>: Psalm 121 reads “a song to the ascents,” so the full phrase “song of the ascents” misses it); it can instead take the whole chapter when the keyword occurs anywhere in it, or only the verses containing it. The root filter takes a SimHebrew root (e.g. ihvh, ksd, dvd) and finds verses where those consonants occur in a Hebrew word of the verse, prefixes and suffixes included, so root ihvh counts ליהוה as well as the bare form, unlike the ihvh (bare form) count beside it; the index carries roots only for the first and final words, so this is a consonantal match, not yet a true root index, and a root whose letters are separated or weakened in a form may be missed. Psalm 145:13 is one verse (mem + nun, the added verse from the DSS and LXX) with two 1-4-1 halves.</p>
     </details>
     <p><a class="findings-link" href="ai_analysis_findings.html">Findings and laws →</a></p>
     <details><summary>Findings and laws ▸</summary>
@@ -84,13 +92,13 @@
         <option value="C5">C5 → E4</option>
         <option value="E">E4 only (whole verse)</option>
       </select></label>
-      <label>Phrase shape<select id="shape">
-        <option value="">Any</option>
-        <option value="1-1">(1-1) colon</option>
-        <option value="1-2-1">(1-2-1) bi-colon-f#</option>
-        <option value="1-4-1">(1-4-1) bi-colon-A</option>
-        <option value="1-2-4-1">(1-2-4-1) tri-colon</option>
-      </select></label>
+      <fieldset class="shape-picker" id="shape-picker">
+        <legend>Phrase shapes — tick several (any)</legend>
+        <label><input type="checkbox" class="shape-box" value="1-1"> (1-1) colon</label>
+        <label><input type="checkbox" class="shape-box" value="1-2-1"> (1-2-1) bi-colon-f#</label>
+        <label><input type="checkbox" class="shape-box" value="1-4-1"> (1-4-1) bi-colon-A</label>
+        <label><input type="checkbox" class="shape-box" value="1-2-4-1"> (1-2-4-1) tri-colon</label>
+      </fieldset>
       <label>Intercadence segment<select id="segment">
         <option value="">Any</option>
         <option value="1-4">1-4 (to atnah)</option>
@@ -113,6 +121,24 @@
         <option value="C">C</option>
       </select></label>
       <label>Segment contour<input id="seg-contour" type="search" placeholder="e.g. E4 — an E4-only phrase"></label>
+      <label>Gematria total (exact)<input id="gem-exact" type="number" min="0" step="1" placeholder="e.g. 2701"></label>
+      <label>Gematria from<input id="gem-min" type="number" min="0" step="1" placeholder="min"></label>
+      <label>Gematria to<input id="gem-max" type="number" min="0" step="1" placeholder="max"></label>
+      <label>Multiple of<input id="gem-mult" type="number" min="1" step="1" placeholder="e.g. 26"></label>
+      <label>ihvh (bare form) in verse<select id="ihvh-count">
+        <option value="">Any</option><option value="0">0</option>
+        <option value="1">1</option><option value="2">2 or more</option>
+      </select></label>
+      <label>Subset keyword<input id="keyword" type="search" placeholder="e.g. Korah, David, ascents"></label>
+      <label>Keyword takes<select id="keyword-scope">
+        <option value="title">Whole chapter — keyword in first verse (superscription)</option>
+        <option value="chapter">Whole chapter — keyword anywhere in it</option>
+        <option value="verse">Only verses containing it</option>
+      </select></label>
+      <label>Root in verse (SimHebrew)<input id="root" type="search" placeholder="e.g. ihvh, ksd, dvd"></label>
+      <label>Root occurrences<select id="root-count">
+        <option value="">Any (1 or more)</option><option value="1">1</option><option value="2">2 or more</option>
+      </select></label>
       <label>Domain applies to<select id="domain-scope">
         <option value="any">Any word in the verse</option>
         <option value="first">First word</option>
@@ -128,8 +154,8 @@
     </div>
     <div id="meetings" class="meetings" aria-live="polite"></div>
     <table class="analysis-table">
-      <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>Phrases</th><th>First root · domain</th><th>Final root · domain</th><th id="text-col-head">English (word glosses in Hebrew order)</th><th>Listen</th></tr></thead>
-      <tbody id="results"><tr><td colspan="9" class="empty">Loading index…</td></tr></tbody>
+      <thead><tr><th style="width:130px">Reference</th><th>Contour</th><th>Cadence</th><th>Shape</th><th>Gematria</th><th>Phrases</th><th>First root · domain</th><th>Final root · domain</th><th id="text-col-head">English (word glosses in Hebrew order)</th><th>Listen</th></tr></thead>
+      <tbody id="results"><tr><td colspan="10" class="empty">Loading index…</td></tr></tbody>
     </table>
     <div class="pagination"><button id="previous">Previous</button><span id="page-label"></span><button id="next">Next</button></div>
     <p class="method-note" id="excluded"></p>
@@ -158,6 +184,14 @@
     function setSelectedDomains(domains) {
       const wanted = new Set(domains);
       document.querySelectorAll('#domain-groups input[type=checkbox]')
+        .forEach(box => { box.checked = wanted.has(box.value); });
+    }
+    function selectedShapes() {
+      return [...document.querySelectorAll('.shape-box:checked')].map(b => b.value);
+    }
+    function setSelectedShapes(shapes) {
+      const wanted = new Set(shapes);
+      document.querySelectorAll('.shape-box')
         .forEach(box => { box.checked = wanted.has(box.value); });
     }
     // Prototype: text column language. ?col=he or ?lang=he shows the
@@ -254,7 +288,7 @@
         '1-1': ['1-1'], '1-4-1': ['1-4', '4-1', '1-1'],
         '1-2-1': ['1-2', '2-1', '1-1'],
         '1-2-4-1': ['1-2', '2-4', '4-1', '1-1']};
-      const shapeVal = el('shape').value;
+      const shapeVals = selectedShapes();
       const segVal = el('segment').value;
       const restrict = (id, vals) => {
         if (!allowed)
@@ -264,12 +298,13 @@
           ? new Set([...allowed[id]].filter(v => vals.includes(v)))
           : new Set(vals);
       };
-      if (shapeVal && SHAPE_SEGMENTS[shapeVal])
-        restrict('segment', SHAPE_SEGMENTS[shapeVal]);
+      if (shapeVals.length)
+        restrict('segment', [...new Set(shapeVals.flatMap(
+          s => SHAPE_SEGMENTS[s] || []))]);
       if (segVal)
         restrict('shape', Object.keys(SHAPE_SEGMENTS)
           .filter(s => SHAPE_SEGMENTS[s].includes(segVal)));
-      for (const id of ['cadence','shape','segment','first-note']) {
+      for (const id of ['cadence','segment','first-note']) {
         const sel = el(id);
         for (const opt of sel.options || [])
           opt.disabled = Boolean(opt.value && allowed && allowed[id]
@@ -277,11 +312,24 @@
         const chosen = [...(sel.options || [])].find(o => o.value === sel.value);
         if (chosen && chosen.disabled) sel.value = '';
       }
+      // Shape checkboxes: greyed only by occurrence (book/genre) or
+      // by a chosen segment that cannot occur in that shape —
+      // never by a finding. A ticked shape that becomes impossible
+      // is unticked, as the old select was reset.
+      document.querySelectorAll('.shape-box').forEach(box => {
+        box.disabled = Boolean(allowed && allowed.shape
+                               && !allowed.shape.has(box.value));
+        if (box.disabled) box.checked = false;
+        box.closest('label').classList.toggle('disabled', box.disabled);
+      });
     }
     function clearFilters() {
-      for (const id of ['book','cadence','shape','segment','first-note',
-                        'seg-contour','search'])
+      for (const id of ['book','cadence','segment','first-note',
+                        'seg-contour','search','gem-exact','gem-min',
+                        'gem-max','gem-mult','ihvh-count','keyword','root','root-count'])
         el(id).value = '';
+      el('keyword-scope').value = 'title';
+      setSelectedShapes([]);
       setSelectedDomains([]);
       el('genre').value = 'all';
       el('domain-scope').value = 'any';
@@ -312,11 +360,72 @@
         return segment === '1-1';
       return t === segment;
     }
+    // Gematria prototype (Bob, 2026-12-23): computed in the browser
+    // from the index heb entities, so no index regeneration is
+    // needed. Bob's mapping: final letters at regular values.
+    const GEMATRIA = {1488:1,1489:2,1490:3,1491:4,1492:5,1493:6,
+      1494:7,1495:8,1496:9,1497:10,1499:20,1500:30,1502:40,1504:50,
+      1505:60,1506:70,1508:80,1510:90,1511:100,1512:200,1513:300,
+      1514:400,1498:20,1501:40,1503:50,1507:80,1509:90};
+    // SimHebrew consonants, for the root-in-verse filter. The
+    // index carries roots only for first/final words, so a root is
+    // matched as its consonant sequence inside a Hebrew word of
+    // the verse (prefixes/suffixes included: root ihvh therefore
+    // also finds lihvh). Letter values as in Bob's roots:
+    // alef a, bet b, gimel g, dalet d, he h, vav v, zayin z,
+    // het k, tet t, yod i, kaf c, lamed l, mem m, nun n,
+    // samekh s, ayin y, pe p, tsadi x, qof q, resh r, shin w,
+    // tav t; final forms as their regular letters.
+    const SIMHEBREW = {1488:'a',1489:'b',1490:'g',1491:'d',1492:'h',
+      1493:'v',1494:'z',1495:'k',1496:'t',1497:'i',1498:'c',1499:'c',
+      1500:'l',1501:'m',1502:'m',1503:'n',1504:'n',1505:'s',1506:'y',
+      1507:'p',1508:'p',1509:'x',1510:'x',1511:'q',1512:'r',1513:'w',
+      1514:'t'};
+    function addGematria(v) {
+      let total = 0, ihvh = 0;
+      v.simWords = [];
+      v.hebText = '';
+      for (const h of v.heb || []) {
+        const codes = [...String(h).matchAll(/&#(\d+);/g)]
+          .map(m => Number(m[1]));
+        // Fall back to literal characters if a token is not entities.
+        const points = codes.length ? codes
+          : [...String(h)].map(ch => ch.codePointAt(0));
+        const consonants = points.filter(cp => GEMATRIA[cp]);
+        total += consonants.reduce((a, cp) => a + GEMATRIA[cp], 0);
+        v.simWords.push(consonants.map(cp => SIMHEBREW[cp] || '').join(''));
+        v.hebText += consonants.map(cp => String.fromCodePoint(cp)).join('') + ' ';
+        // Bare ihvh: yod he vav he, no prefix or suffix.
+        if (consonants.join(',') === '1497,1492,1493,1492') ihvh++;
+      }
+      v.gem = total; v.ihvh = ihvh;
+      v.kwText = ((v.eng || '') + ' ' + (v.gloss || []).join(' ') +
+                  ' ' + v.hebText).toLocaleLowerCase();
+    }
+    // Chapters qualifying under the keyword subset, recomputed
+    // when the keyword or its scope changes. 'title': keyword in
+    // the chapter's first verse (the superscription); 'chapter':
+    // keyword anywhere in the chapter. Null when not in use.
+    let keywordChapters = null, keywordCacheKey = '';
+    function refreshKeywordChapters() {
+      const kw = el('keyword').value.trim().toLocaleLowerCase();
+      const scope = el('keyword-scope').value;
+      const key = kw + '|' + scope;
+      if (key === keywordCacheKey) return;
+      keywordCacheKey = key;
+      if (!kw || scope === 'verse' || !indexData) {
+        keywordChapters = null; return;
+      }
+      keywordChapters = new Set();
+      for (const v of indexData.verses)
+        if ((scope === 'chapter' || v.v === 1) && v.kwText.includes(kw))
+          keywordChapters.add(v.b + ':' + v.c);
+    }
     function matches(v) {
       const book = el('book').value;
       const genre = el('genre').value;
       const cadence = el('cadence').value;
-      const shape = el('shape').value;
+      const shapes = selectedShapes();
       const domains = selectedDomains();
       const scope = el('domain-scope').value;
       const search = el('search').value.trim().toLocaleLowerCase();
@@ -327,7 +436,7 @@
       if (book && String(v.b) !== book) return false;
       if (genre !== 'all' && v.g !== genre) return false;
       if (cadence && v.cad !== cadence) return false;
-      if (shape && v.shape !== shape) return false;
+      if (shapes.length && !shapes.includes(v.shape)) return false;
       if (first && firstNote(v) !== first) return false;
       if (segment || segContour) {
         // Verses from an older index (no seg/segc) are excluded
@@ -339,6 +448,36 @@
         if (!hit) return false;
       }
       if (twoAtnahs && v.etnahta !== 2) return false;
+      const gemExact = el('gem-exact').value;
+      const gemMin = el('gem-min').value;
+      const gemMax = el('gem-max').value;
+      const gemMult = el('gem-mult').value;
+      const ihvhCount = el('ihvh-count').value;
+      if (gemExact !== '' && v.gem !== Number(gemExact)) return false;
+      if (gemMin !== '' && v.gem < Number(gemMin)) return false;
+      if (gemMax !== '' && v.gem > Number(gemMax)) return false;
+      if (gemMult !== '' && Number(gemMult) > 0 &&
+          v.gem % Number(gemMult) !== 0) return false;
+      if (ihvhCount === '2' && v.ihvh < 2) return false;
+      else if (ihvhCount !== '' && ihvhCount !== '2' &&
+               v.ihvh !== Number(ihvhCount)) return false;
+      const kw = el('keyword').value.trim().toLocaleLowerCase();
+      if (kw) {
+        refreshKeywordChapters();
+        if (el('keyword-scope').value === 'verse') {
+          if (!v.kwText.includes(kw)) return false;
+        } else if (!keywordChapters.has(v.b + ':' + v.c)) return false;
+      }
+      const root = el('root').value.trim().toLocaleLowerCase()
+        .replace(/[^a-z]/g, '');
+      if (root) {
+        const occ = (v.simWords || []).filter(w => w.includes(root)).length
+          + ((v.fw[1] === root || v.lw[1] === root) &&
+             !(v.simWords || []).some(w => w.includes(root)) ? 1 : 0);
+        const rc = el('root-count').value;
+        if (rc === '2' ? occ < 2 : rc === '1' ? occ !== 1 : occ < 1)
+          return false;
+      }
       if (domains.length) {
         if (scope === 'first' && !domains.includes(v.fw[2])) return false;
         else if (scope === 'final' && !domains.includes(v.lw[2])) return false;
@@ -508,7 +647,7 @@
       currentPage = Math.min(currentPage, totalPages - 1);
       const pageRows = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
       const body = document.getElementById('results'); body.replaceChildren();
-      if (!pageRows.length) body.innerHTML = '<tr><td colspan="9" class="empty">No verses match these filters.</td></tr>';
+      if (!pageRows.length) body.innerHTML = '<tr><td colspan="10" class="empty">No verses match these filters.</td></tr>';
       for (const v of pageRows) {
         const row = document.createElement('tr');
         const ref = document.createElement('td'); ref.className = 'ref';
@@ -546,6 +685,11 @@
         row.append(cont);
         const cad = document.createElement('td'); cad.textContent = cadenceLabel(v.cad); row.append(cad);
         const shape = document.createElement('td'); shape.textContent = `(${v.shape})`; row.append(shape);
+        const gem = document.createElement('td');
+        gem.innerHTML = `<b>${v.gem.toLocaleString()}</b><br>` +
+          `<span class="gloss">mod 26 = ${v.gem % 26}` +
+          (v.ihvh ? ` · ihvh ×${v.ihvh}` : '') + '</span>';
+        row.append(gem);
         const phr = document.createElement('td'); phr.className = 'contour';
         phr.innerHTML = segmentText(v, highlight);
         row.append(phr);
@@ -614,6 +758,7 @@
       return response.json();
     }).then(data => {
       indexData = data;
+      data.verses.forEach(addGematria);
       const bookSel = document.getElementById('book');
       Object.entries(data.books).sort((a,b) => Number(a[0])-Number(b[0])).forEach(([value, name]) => {
         const option = document.createElement('option'); option.value = value; option.textContent = name; bookSel.append(option);
@@ -681,17 +826,22 @@
          'rerun generate_ai_analysis_index.py and hard-refresh (Ctrl+F5); ' +
          'segment filters return nothing until then.');
       const params = new URLSearchParams(location.search);
-      for (const id of ['book','genre','cadence','shape','segment','first-note','seg-contour','domain-scope','search'])
+      for (const id of ['book','genre','cadence','segment','first-note','seg-contour','domain-scope','search','gem-exact','gem-min','gem-max','gem-mult','ihvh-count','keyword','keyword-scope','root','root-count'])
         if (params.has(id)) document.getElementById(id).value = params.get(id);
+      if (params.has('shape'))
+        setSelectedShapes(params.get('shape').split(',').map(s => s.trim()).filter(Boolean));
       if (params.has('domain'))
         setSelectedDomains(params.get('domain').split(',').map(d => d.trim()).filter(Boolean));
       if (params.has('two-atnahs'))
         twoAtnahsOnly =
           ['1','true','on'].includes(params.get('two-atnahs'));
-      for (const id of ['book','genre','shape','segment'])
+      for (const id of ['book','genre','segment'])
         document.getElementById(id).addEventListener('input',
           () => { currentPage = 0; applyDependencies(); render(); });
-      for (const id of ['cadence','first-note','seg-contour','domain-scope','search'])
+      document.querySelectorAll('.shape-box').forEach(box =>
+        box.addEventListener('input',
+          () => { currentPage = 0; applyDependencies(); render(); }));
+      for (const id of ['cadence','first-note','seg-contour','domain-scope','search','gem-exact','gem-min','gem-max','gem-mult','ihvh-count','keyword','keyword-scope','root','root-count'])
         document.getElementById(id).addEventListener('input',
           () => { currentPage = 0; render(); });
       document.getElementById('clear-filters').addEventListener('click', clearFilters);
@@ -699,7 +849,7 @@
       document.getElementById('previous').addEventListener('click', () => {currentPage--;render();});
       document.getElementById('next').addEventListener('click', () => {currentPage++;render();});
       render();
-    }).catch(error => { document.getElementById('results').innerHTML = `<tr><td colspan="9" class="empty">${error.message} Run generate_ai_analysis_index.py to create ai_analysis_index.json.</td></tr>`; });
+    }).catch(error => { document.getElementById('results').innerHTML = `<tr><td colspan="10" class="empty">${error.message} Run generate_ai_analysis_index.py to create ai_analysis_index.json.</td></tr>`; });
   </script>
 </body>
 </html>
