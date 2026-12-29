@@ -477,8 +477,14 @@
           if (!v.kwText.includes(kw)) return false;
         } else if (!keywordChapters.has(v.b + ':' + v.c)) return false;
       }
-      const root = el('root').value.trim().toLocaleLowerCase()
-        .replace(/[^a-z]/g, '');
+      // Tet: internally + in the index roots, displayed T (taf is t),
+      // f in URLs. Accept all three spellings from the reader:
+      // qTn, q+n and qfn all mean the root stored as q+n.
+      // (f never occurs inside a stored root, so this is safe.)
+      // Do not lowercase first: that would turn T into t, taf.
+      const root = el('root').value.trim()
+        .replace(/T/g, '+').replace(/f/g, '+')
+        .toLocaleLowerCase().replace(/[^a-z+]/g, '');
       if (root) {
         // True roots: per-word roots array in the index, aligned
         // with gloss/heb (2026-12-24 rebuild).
@@ -705,10 +711,10 @@
         const fw = document.createElement('td');
         // fw/lw are [gloss, root, domain]; the gloss is already in
         // the English column, so show root and domain only.
-        fw.innerHTML = `<b>${escapeHtml(v.fw[1])}</b><br><span class="gloss">${escapeHtml(v.fw[2])}</span>`;
+        fw.innerHTML = `<b>${escapeHtml(v.fw[1].replace(/\+/g,'T'))}</b><br><span class="gloss">${escapeHtml(v.fw[2])}</span>`;
         row.append(fw);
         const lw = document.createElement('td');
-        lw.innerHTML = `<b>${escapeHtml(v.lw[1])}</b><br><span class="gloss">${escapeHtml(v.lw[2])}</span>`;
+        lw.innerHTML = `<b>${escapeHtml(v.lw[1].replace(/\+/g,'T'))}</b><br><span class="gloss">${escapeHtml(v.lw[2])}</span>`;
         row.append(lw);
         const eng = document.createElement('td');
         if (textCol === 'he' && v.heb) {
