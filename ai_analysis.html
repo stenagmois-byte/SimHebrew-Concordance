@@ -437,7 +437,8 @@
       const shapes = selectedShapes();
       const domains = selectedDomains();
       const scope = el('domain-scope').value;
-      const search = el('search').value.trim().toLocaleLowerCase();
+      const rawSearch = el('search').value.trim();
+      const search = rawSearch.toLocaleLowerCase();
       const segment = el('segment').value;
       const first = el('first-note').value;
       const segContour = el('seg-contour').value.replace(/[\[\]]/g, '').trim().replace(/\s+/g, ' ');
@@ -514,7 +515,14 @@
         } else {
         const letters = v.cont.replace(/[^A-G]/g, '');
         const hay = [...referenceAliases(v), v.eng, v.fw[0], v.fw[1], v.lw[0], v.lw[1], v.cont, letters, v.heb.join(' ')].join(' ').toLocaleLowerCase();
-        if (!hay.includes(search)) return false;
+        // Tet in a first/final root: stored +, displayed T, f in URLs.
+        // The lowercased haystack loses T, so also match the raw
+        // search against all three spellings (q+n, qTn, qfn) exactly,
+        // keeping taf (t) distinct.
+        const rootForms = [v.fw[1], v.lw[1]].flatMap(r =>
+          [r, r.replace(/\+/g, 'T'), r.replace(/\+/g, 'f')]);
+        if (!hay.includes(search) && !rootForms.includes(rawSearch))
+          return false;
         }
       }
       return true;
